@@ -1,0 +1,543 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Check, Pencil, Power, X } from "lucide-react";
+import { FormularioNecesidadEmpresa } from "@/componentes/empresas/FormularioNecesidadEmpresa";
+import { useZapatoSwal } from "@/componentes/notificaciones/ZapatoSwal";
+import type {
+  CoincidenciaEmpresa,
+  NecesidadEmpresa,
+} from "@/funcionalidades/empresas/esquemas/necesidad-empresa.schema";
+import { consultarSesion } from "@/servicios/autenticacion.service";
+import {
+  cancelarSeleccionNecesidadEmpresa,
+  cambiarEstadoNecesidadEmpresa,
+  consultarCoincidenciasEmpresa,
+  consultarNecesidadEmpresa,
+  seleccionarCoincidenciaEmpresa,
+} from "@/servicios/empresas.service";
+import { ErrorApi } from "@/servicios/expertos.service";
+import { DesgloseEmpresa } from "@/componentes/comercial/DesgloseEstimacion";
+import { dineroCOP } from "@/funcionalidades/comercial/esquemas";
+import { mostrarNumero } from "@/funcionalidades/comercial/formato-numero";
+
+function mostrarError(error: unknown): string {
+  return error instanceof ErrorApi
+    ? error.message
+    : "No se pudo completar la operación. Intenta de nuevo.";
+}
+
+function mostrarFecha(fecha: string): string {
+  return new Intl.DateTimeFormat("es-CO", { dateStyle: "long" }).format(
+    new Date(`${fecha}T00:00:00`),
+  );
+}
+
+function mostrarFechaHora(fecha: string): string {
+  return new Intl.DateTimeFormat("es-CO", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(fecha));
+}
+
+function mostrarDinero(valor: string | number | null): string {
+  if (valor === null) return "No especificado";
+  const numero = typeof valor === "number" ? valor : Number(valor);
+  return dineroCOP(numero);
+}
+
+function PanelCoincidencias({
+  coincidencias,
+  seleccionando,
+  activa,
+  tieneSeleccion,
+  onSeleccionar,
+  onCancelar,
+}: {
+  coincidencias: CoincidenciaEmpresa[];
+  seleccionando: string | null;
+  activa: boolean;
+  tieneSeleccion: boolean;
+  onSeleccionar: (id: string) => void;
+  onCancelar: () => void;
+}) {
+  if (coincidencias.length === 0) {
+    return (
+      <p className="mt-4 rounded-xl bg-amber-50 p-4 leading-6 text-amber-900">
+        No hay opciones que cumplan actualmente los filtros. Revisa las fechas,
+        disponibilidad, certificaciones y presupuesto solicitados.
+      </p>
+    );
+  }
+
+  return (
+    <div className="mt-5 grid gap-4">
+      {coincidencias.map((coincidencia, indice) => {
+        const grupos = [
+          { titulo: "Sectores", valores: coincidencia.sectores },
+          { titulo: "Especialidades", valores: coincidencia.especialidades },
+          { titulo: "Certificaciones declaradas", valores: coincidencia.certificaciones },
+        ];
+        return (
+        <article
+          className={`rounded-xl border p-5 ${
+            coincidencia.seleccionada
+              ? "border-emerald-300 bg-emerald-50"
+              : "border-slate-200 bg-white"
+          }`}
+          key={coincidencia.coincidencia_id}
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                {coincidencia.seleccionada
+                  ? "Especialista seleccionado"
+                  : `Opción ${indice + 1}`}
+              </p>
+              <h3 className="mt-1 font-semibold text-slate-950">
+                {coincidencia.titulo_profesional ??
+                  "Especialista compatible"}
+              </h3>
+              {coincidencia.nivel_academico && (
+                <p className="mt-1 text-sm text-slate-600">
+                  {coincidencia.nivel_academico}
+                  {coincidencia.programa_academico
+                    ? ` · ${coincidencia.programa_academico}`
+                    : ""}
+                </p>
+              )}
+            </div>
+            <span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-bold text-blue-700">
+              {mostrarNumero(coincidencia.porcentaje)}% compatible
+            </span>
+          </div>
+
+          {coincidencia.resumen_tecnico && (
+            <section className="mt-5">
+              <h4 className="text-sm font-semibold text-slate-900">Resumen profesional</h4>
+              <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-700">{coincidencia.resumen_tecnico}</p>
+            </section>
+          )}
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            {grupos.filter((grupo) => grupo.valores.length > 0).map((grupo) => (
+              <section key={grupo.titulo}>
+                <h4 className="text-sm font-semibold text-slate-900">{grupo.titulo}</h4>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {grupo.valores.map((valor, indiceValor) => (
+                    <li className="rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-700 capitalize" key={`${valor}-${indiceValor}`}>{valor}</li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+            {coincidencia.anos_experiencia !== null && (
+              <section>
+                <h4 className="text-sm font-semibold text-slate-900">Experiencia</h4>
+                <p className="mt-2 text-sm text-slate-700">{coincidencia.anos_experiencia} años</p>
+              </section>
+            )}
+          </div>
+          {coincidencia.justificacion.some((motivo) => motivo.tipo !== "tarifa") && <section className="mt-5">
+          <h4 className="text-sm font-semibold text-slate-900">Motivos de compatibilidad</h4>
+          <ul className="mt-2 grid gap-1 text-sm text-slate-600">
+            {coincidencia.justificacion.filter((motivo) => motivo.tipo !== "tarifa").map((motivo, motivoIndice) => (
+              <li key={`${motivo.tipo}-${motivoIndice}`}>
+                · {motivo.detalle}
+              </li>
+            ))}
+          </ul>
+          </section>}
+
+          <DesgloseEmpresa estimacion={coincidencia.estimacion} />
+
+          {coincidencia.seleccionada ? (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm font-semibold text-emerald-800">
+                La identidad del especialista sigue protegida.
+              </p>
+              <button
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-red-200 bg-white px-3 text-sm font-semibold text-red-700 hover:bg-red-50"
+                aria-label="Cancelar selección"
+                onClick={onCancelar}
+                type="button"
+              >
+                <X aria-hidden="true" size={18} /><span className="max-lg:sr-only">Cancelar selección</span>
+              </button>
+            </div>
+          ) : (
+            <button
+              className="mt-4 inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={!activa || tieneSeleccion || seleccionando !== null}
+              aria-label={seleccionando === coincidencia.coincidencia_id ? "Registrando selección" : activa ? "Elegir este especialista" : "Activa la necesidad para seleccionar"}
+              onClick={() => onSeleccionar(coincidencia.coincidencia_id)}
+              type="button"
+            >
+              <Check aria-hidden="true" size={18} /><span className="max-lg:sr-only">{seleccionando === coincidencia.coincidencia_id
+                ? "Registrando selección..."
+                : activa
+                  ? "Elegir este especialista"
+                  : "Activa la necesidad para seleccionar"}</span>
+            </button>
+          )}
+        </article>
+      );})}
+      <p className="text-xs leading-5 text-slate-500">
+        Las opciones son anónimas. Elegir un perfil registra tu interés, pero no
+        inicia un acuerdo ni revela identidades. Las certificaciones del perfil
+        pueden ser declaradas; los requisitos obligatorios se validan con
+        credenciales revisadas y vigentes.
+      </p>
+    </div>
+  );
+}
+
+export function DetalleNecesidadEmpresa({ necesidadId }: { necesidadId: string }) {
+  const router = useRouter();
+  const confirmar = useZapatoSwal();
+  const [necesidad, setNecesidad] = useState<NecesidadEmpresa | null>(null);
+  const [coincidencias, setCoincidencias] = useState<CoincidenciaEmpresa[]>([]);
+  const [cargando, setCargando] = useState(true);
+  const [editando, setEditando] = useState(false);
+  const [guardandoAccion, setGuardandoAccion] = useState(false);
+  const [seleccionando, setSeleccionando] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [mensaje, setMensaje] = useState<string | null>(null);
+
+  async function cargarDetalle() {
+    const [detalle, opciones] = await Promise.all([
+      consultarNecesidadEmpresa(necesidadId),
+      consultarCoincidenciasEmpresa(necesidadId),
+    ]);
+    setNecesidad(detalle);
+    setCoincidencias(opciones);
+  }
+
+  useEffect(() => {
+    let vigente = true;
+    async function cargar() {
+      try {
+        const usuario = await consultarSesion();
+        if (usuario.rol !== "empresa") {
+          router.replace(
+            usuario.rol === "administrador"
+              ? "/admin"
+              : usuario.rol === "experto"
+                ? "/expertos/perfil"
+                : "/",
+          );
+          return;
+        }
+        const [detalle, opciones] = await Promise.all([
+          consultarNecesidadEmpresa(necesidadId),
+          consultarCoincidenciasEmpresa(necesidadId),
+        ]);
+        if (vigente) {
+          setNecesidad(detalle);
+          setCoincidencias(opciones);
+        }
+      } catch (fallo: unknown) {
+        if (!vigente) return;
+        if (fallo instanceof ErrorApi && fallo.estadoHttp === 401) {
+          router.replace("/acceso");
+          return;
+        }
+        setError(mostrarError(fallo));
+      } finally {
+        if (vigente) setCargando(false);
+      }
+    }
+
+    void cargar();
+    return () => {
+      vigente = false;
+    };
+  }, [necesidadId, router]);
+
+  async function ejecutarAccion(
+    operacion: () => Promise<NecesidadEmpresa>,
+    confirmacion?: string,
+    textoExito?: string,
+  ) {
+    if (
+      confirmacion &&
+      !(await confirmar({
+        titulo: "Confirmar acción",
+        mensaje: confirmacion,
+      }))
+    ) return;
+    setError(null);
+    setMensaje(null);
+    setGuardandoAccion(true);
+    try {
+      const actualizada = await operacion();
+      setNecesidad(actualizada);
+      setMensaje(textoExito ?? "Cambios guardados.");
+      try {
+        await cargarDetalle();
+      } catch (fallo: unknown) {
+        setError(
+          `El cambio se guardó, pero no se pudo actualizar la vista: ${mostrarError(fallo)}`,
+        );
+      }
+    } catch (fallo: unknown) {
+      setError(mostrarError(fallo));
+    } finally {
+      setGuardandoAccion(false);
+    }
+  }
+
+  async function elegirEspecialista(coincidenciaId: string) {
+    setError(null);
+    setGuardandoAccion(true);
+    setSeleccionando(coincidenciaId);
+    try {
+      await seleccionarCoincidenciaEmpresa(necesidadId, coincidenciaId);
+      setMensaje(
+        "Selección registrada. La identidad del especialista sigue protegida.",
+      );
+      try {
+        await cargarDetalle();
+      } catch (fallo: unknown) {
+        setError(
+          `La selección se guardó, pero no se pudo actualizar la vista: ${mostrarError(fallo)}`,
+        );
+      }
+    } catch (fallo: unknown) {
+      setError(mostrarError(fallo));
+    } finally {
+      setGuardandoAccion(false);
+      setSeleccionando(null);
+    }
+  }
+
+  if (cargando) {
+    return (
+      <main className="mx-auto max-w-6xl px-6 py-16 text-slate-600" aria-live="polite">
+        Cargando detalle de la necesidad...
+      </main>
+    );
+  }
+
+  if (!necesidad) {
+    return (
+      <main className="mx-auto max-w-3xl px-5 py-16">
+        <p className="rounded-xl border border-red-200 bg-red-50 p-5 text-red-800" role="alert">
+          {error ?? "No se encontró esta necesidad."}
+        </p>
+        <Link
+          className="mt-5 inline-flex font-semibold text-blue-700 underline"
+          href="/empresas/necesidades"
+        >
+          Volver a mis necesidades
+        </Link>
+      </main>
+    );
+  }
+
+  const activa = necesidad.estado === "publicada";
+  const seleccionada = coincidencias.some(
+    (coincidencia) => coincidencia.seleccionada,
+  );
+  const horaTexto =
+    necesidad.tipo_duracion === "dias"
+      ? `${necesidad.cantidad_duracion} día(s) consecutivos · horario diario ${necesidad.hora_inicio?.slice(0, 5) ?? "pendiente"}–${necesidad.hora_fin?.slice(0, 5) ?? "pendiente"}`
+      : `${necesidad.cantidad_duracion} hora(s) desde ${necesidad.hora_inicio?.slice(0, 5) ?? "hora pendiente"}`;
+
+  return (
+    <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+      <Link
+        className="text-sm font-semibold text-blue-700 underline underline-offset-2"
+        href="/empresas/necesidades"
+      >
+        Volver al listado
+      </Link>
+
+      {error && (
+        <p className="mt-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">
+          {error}
+        </p>
+      )}
+      {mensaje && (
+        <p className="mt-5 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800" role="status">
+          {mensaje}
+        </p>
+      )}
+
+      {editando ? (
+        <FormularioNecesidadEmpresa
+          key={necesidad.id}
+          necesidad={necesidad}
+          onGuardada={(actualizada) => {
+            setNecesidad(actualizada);
+            setEditando(false);
+            void cargarDetalle().catch((fallo: unknown) =>
+              setError(mostrarError(fallo)),
+            );
+            setMensaje("Necesidad actualizada y candidatos recalculados.");
+          }}
+        />
+      ) : (
+        <>
+          <header className="mt-5 flex flex-wrap items-start justify-between gap-5">
+            <div className="max-w-3xl">
+              <p className="text-sm font-semibold text-blue-700">
+                Detalle de necesidad · {activa ? "Publicada" : "Desactivada"}
+              </p>
+              <h1 className="mt-2 text-4xl font-semibold tracking-[-0.04em] text-slate-950">
+                {necesidad.titulo}
+              </h1>
+              <p className="mt-3 text-sm text-slate-500">
+                Publicada el {mostrarFechaHora(necesidad.creado_en)}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={guardandoAccion || seleccionada}
+                onClick={() => setEditando(true)}
+                type="button"
+              >
+                <Pencil aria-hidden="true" size={18} /><span className="max-lg:sr-only">Editar</span>
+              </button>
+              <button
+                className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold text-white disabled:opacity-60 ${
+                  activa
+                    ? "bg-amber-600 hover:bg-amber-700"
+                    : "bg-emerald-700 hover:bg-emerald-800"
+                }`}
+                disabled={guardandoAccion}
+                onClick={() =>
+                  void ejecutarAccion(
+                    () => cambiarEstadoNecesidadEmpresa(necesidad.id, !activa),
+                    activa
+                      ? "La necesidad dejará de mostrarse como activa para nuevos candidatos. ¿Deseas desactivarla?"
+                      : "La necesidad volverá a publicarse y recalculará los candidatos. ¿Deseas activarla?",
+                    activa ? "Necesidad desactivada." : "Necesidad activada.",
+                  )
+                }
+                type="button"
+              >
+                <Power aria-hidden="true" size={18} /><span className="max-lg:sr-only">{guardandoAccion
+                  ? "Guardando..."
+                  : activa
+                    ? "Desactivar"
+                    : "Activar"}</span>
+              </button>
+            </div>
+          </header>
+
+          {seleccionada && (
+            <p className="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
+              Esta necesidad tiene un especialista seleccionado. Para editarla,
+              cancela primero esa selección desde la tarjeta del especialista.
+            </p>
+          )}
+
+          <section className="mt-7 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+            <h2 className="text-xl font-semibold text-slate-950">
+              Tu necesidad: descripción y alcance
+            </h2>
+            <p className="mt-3 whitespace-pre-wrap leading-7 text-slate-700">
+              {necesidad.descripcion}
+            </p>
+            <div className="mt-6 grid gap-5 border-t border-slate-100 pt-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div>
+                <h3 className="text-sm font-semibold text-slate-800">
+                  Fecha y horario
+                </h3>
+                <p className="mt-1 text-sm text-slate-600">
+                  {necesidad.fecha_inicio
+                    ? `${mostrarFecha(necesidad.fecha_inicio)} · ${horaTexto}`
+                    : "Pendientes"}
+                </p>
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-slate-800">
+                  Ciudad y modalidad
+                </h3>
+                <p className="mt-1 text-sm text-slate-600">
+                  {necesidad.ciudad ?? "Sin ciudad"} · {necesidad.modalidad}
+                </p>
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-slate-800">
+                  Presupuesto total
+                </h3>
+                <p className="mt-1 text-sm text-slate-600">
+                  {necesidad.presupuesto_minimo === null &&
+                  necesidad.presupuesto_maximo === null
+                    ? "No especificado"
+                    : `${mostrarDinero(necesidad.presupuesto_minimo)} – ${mostrarDinero(necesidad.presupuesto_maximo)}`}
+                </p>
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-slate-800">
+                  Requisitos indispensables
+                </h3>
+                <p className="mt-1 text-sm text-slate-600">
+                  {necesidad.requisitos_obligatorios.join(", ") ||
+                    "No especificados"}
+                </p>
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-slate-800">
+                  Certificaciones
+                </h3>
+                <p className="mt-1 text-sm text-slate-600">
+                  {necesidad.certificaciones_requeridas.join(", ") ||
+                    "No especificadas"}
+                </p>
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-slate-800">
+                  Experiencia y tarjeta profesional
+                </h3>
+                <p className="mt-1 text-sm text-slate-600">
+                  {necesidad.experiencia_minima === null
+                    ? "Experiencia sin mínimo"
+                    : `${necesidad.experiencia_minima} años mínimo`}
+                  {" · "}
+                  {necesidad.requiere_tarjeta_profesional
+                    ? "Tarjeta requerida"
+                    : "Tarjeta no requerida"}
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section className="mt-7 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 className="text-2xl font-semibold text-slate-950">
+                  Especialistas compatibles
+                </h2>
+                <p className="mt-1 text-sm text-slate-600">
+                  Opciones anónimas; la identidad y los datos de contacto siguen
+                  protegidos.
+                </p>
+              </div>
+              <span className="text-sm text-slate-500">
+                {coincidencias.length} opción(es) visibles
+              </span>
+            </div>
+            <PanelCoincidencias
+              activa={activa}
+              coincidencias={coincidencias}
+              onCancelar={() =>
+                void ejecutarAccion(
+                  () => cancelarSeleccionNecesidadEmpresa(necesidad.id),
+                  "Se cancelará tu selección y volverán a habilitarse las opciones. ¿Continuar?",
+                  "Selección cancelada. Ya puedes editar la necesidad o elegir otra opción.",
+                )
+              }
+              onSeleccionar={(id) => void elegirEspecialista(id)}
+              seleccionando={seleccionando}
+              tieneSeleccion={seleccionada}
+            />
+          </section>
+        </>
+      )}
+    </main>
+  );
+}
