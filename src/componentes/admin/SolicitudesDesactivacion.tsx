@@ -4,14 +4,14 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Check, RefreshCw, X } from "lucide-react";
 import { IndicadorCarga } from "@/componentes/navegacion/IndicadorCarga";
-import { useZapatoSwal } from "@/componentes/notificaciones/ZapatoSwal";
-import { zapatoToast as toast } from "@/componentes/notificaciones/ZapatoToast";
+import { useCriterioActivoSwal } from "@/componentes/notificaciones/CriterioActivoSwal";
+import { criterioActivoToast as toast } from "@/componentes/notificaciones/CriterioActivoToast";
 import { decidirDesactivacion, listarSolicitudesDesactivacion } from "@/servicios/cuenta.service";
 import { ErrorApi } from "@/servicios/expertos.service";
 import { motivosDesactivacion } from "@/funcionalidades/expertos/esquemas/desactivacion.schema";
 
 export function SolicitudesDesactivacion() {
-  const confirmar = useZapatoSwal();
+  const confirmar = useCriterioActivoSwal();
   const [procesando, setProcesando] = useState<string | null>(null);
   const consulta = useQuery({ queryKey: ["admin", "solicitudes-desactivacion"], queryFn: listarSolicitudesDesactivacion });
   async function decidir(id: string, decision: "aprobar" | "rechazar") {
@@ -66,3 +66,4 @@ export function SolicitudesDesactivacion() {
     </main>
   );
 }
+

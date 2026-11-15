@@ -3,12 +3,12 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
-import { useZapatoSwal } from "@/componentes/notificaciones/ZapatoSwal";
+import { useCriterioActivoSwal } from "@/componentes/notificaciones/CriterioActivoSwal";
 import { cerrarSesion } from "@/servicios/autenticacion.service";
 
 export function BotonCerrarSesion() {
   const router = useRouter();
-  const confirmar = useZapatoSwal();
+  const confirmar = useCriterioActivoSwal();
   const salidaPendiente = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
@@ -52,3 +52,4 @@ export function BotonCerrarSesion() {
     </span>
   );
 }
+

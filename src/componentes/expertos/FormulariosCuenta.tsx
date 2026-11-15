@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { KeyRound, Mail, RefreshCw, Send } from "lucide-react";
 import { IndicadorCarga } from "@/componentes/navegacion/IndicadorCarga";
-import { zapatoToast as toast } from "@/componentes/notificaciones/ZapatoToast";
-import { useZapatoSwal } from "@/componentes/notificaciones/ZapatoSwal";
+import { criterioActivoToast as toast } from "@/componentes/notificaciones/CriterioActivoToast";
+import { useCriterioActivoSwal } from "@/componentes/notificaciones/CriterioActivoSwal";
 import { cambiarContrasena, estadoDesactivacion, solicitarCorreo, solicitarDesactivacion } from "@/servicios/cuenta.service";
 import { ErrorApi } from "@/servicios/expertos.service";
 import { esquemaMotivoDesactivacion, motivosDesactivacion } from "@/funcionalidades/expertos/esquemas/desactivacion.schema";
@@ -87,7 +87,7 @@ export function FormularioCorreo() {
 }
 
 export function SolicitudDesactivacionExperto() {
-  const confirmar = useZapatoSwal();
+  const confirmar = useCriterioActivoSwal();
   const [enviando, setEnviando] = useState(false);
   const [motivo, setMotivo] = useState("");
   const [detalle, setDetalle] = useState("");
@@ -146,3 +146,4 @@ export function SolicitudDesactivacionExperto() {
     </section>
   );
 }
+

@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { BookOpen, ClipboardList, LayoutDashboard, Settings, UserRoundCheck, UserRoundX, UsersRound } from "lucide-react";
+import { LogoMarca } from "@/componentes/navegacion/LogoMarca";
 import { BotonCerrarSesion } from "@/componentes/admin/BotonCerrarSesion";
 import { ContenidoAnimado } from "@/componentes/navegacion/ContenidoAnimado";
 import { useNotificacionesAdministracion, type ContadoresAdministracion } from "@/funcionalidades/notificaciones/useNotificacionesAdministracion";
@@ -31,13 +31,7 @@ export function MarcoAdministracion({ children }: Props) {
     <div className="min-h-screen bg-slate-50 text-slate-900  ">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-72 flex-col border-r border-slate-200 bg-white   lg:flex">
         <Link className="flex h-[4.75rem] items-center gap-3 border-b border-slate-100 px-6 " href="/admin">
-          <Image
-            src="/logo_zapatero.jpg"
-            alt="Zapatero a tu zapato"
-            width={1440}
-            height={960}
-            className="h-9 w-28 object-cover"
-          />
+          <LogoMarca className="text-sm font-bold tracking-tight" />
         </Link>
 
         <div className="px-4 pt-7">

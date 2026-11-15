@@ -3,7 +3,7 @@
 import { Camera, Upload } from "lucide-react";
 import { useState } from "react";
 import type { PerfilExperto } from "@/funcionalidades/expertos/esquemas/perfil-experto.schema";
-import { zapatoToast as toast } from "@/componentes/notificaciones/ZapatoToast";
+import { criterioActivoToast as toast } from "@/componentes/notificaciones/CriterioActivoToast";
 import { subirFotoExperto, urlFotoExperto } from "@/servicios/perfil-experto.service";
 import { ErrorApi } from "@/servicios/expertos.service";
 
@@ -64,3 +64,4 @@ export function FotoPerfilExperto({ perfil, onActualizar }: {
     </section>
   );
 }
+

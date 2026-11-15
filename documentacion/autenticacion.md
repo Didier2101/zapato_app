@@ -8,7 +8,7 @@ Después del inicio de sesión se redirige según rol: `/empresas/{usuario_id}`,
 
 `proxy.ts` (la convención actual de Next.js para middleware) consulta la sesión al backend con la cookie HttpOnly antes de permitir el acceso a las rutas privadas. Redirige las sesiones ausentes o expiradas al acceso, envía cada rol a su propia área y responde 403 si el ID de la URL no pertenece a la sesión. Ante un fallo de conexión o una respuesta inválida, responde 503 y no permite el acceso. Las rutas públicas de registro permanecen accesibles. El layout administrativo también verifica la sesión administrativa.
 
-Al cerrar sesión desde cualquier espacio se solicita confirmación con ZapatoSwal. Si se cancela, la sesión permanece abierta.
+Al cerrar sesión desde cualquier espacio se solicita confirmación con CriterioActivoSwal. Si se cancela, la sesión permanece abierta.
 
 El ID en la URL no es un secreto ni sustituye la autorización: FastAPI continúa verificando la sesión, el rol y la propiedad de los recursos en cada endpoint. No se debe compartir la URL si no se desea revelar el identificador. Los datos de usuario de React Query no se guardan de forma persistente.
 

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Check, Pencil, Power, X } from "lucide-react";
 import { FormularioNecesidadEmpresa } from "@/componentes/empresas/FormularioNecesidadEmpresa";
-import { useZapatoSwal } from "@/componentes/notificaciones/ZapatoSwal";
+import { useCriterioActivoSwal } from "@/componentes/notificaciones/CriterioActivoSwal";
 import type {
   CoincidenciaEmpresa,
   NecesidadEmpresa,
@@ -194,7 +194,7 @@ function PanelCoincidencias({
 
 export function DetalleNecesidadEmpresa({ necesidadId }: { necesidadId: string }) {
   const router = useRouter();
-  const confirmar = useZapatoSwal();
+  const confirmar = useCriterioActivoSwal();
   const [necesidad, setNecesidad] = useState<NecesidadEmpresa | null>(null);
   const [coincidencias, setCoincidencias] = useState<CoincidenciaEmpresa[]>([]);
   const [cargando, setCargando] = useState(true);
@@ -541,3 +541,4 @@ export function DetalleNecesidadEmpresa({ necesidadId }: { necesidadId: string }
     </main>
   );
 }
+

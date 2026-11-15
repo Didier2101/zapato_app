@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Pencil, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
-import { zapatoToast as toast } from "@/componentes/notificaciones/ZapatoToast";
+import { criterioActivoToast as toast } from "@/componentes/notificaciones/CriterioActivoToast";
 import { FormularioPerfilExperto } from "@/componentes/expertos/FormularioPerfilExperto";
 import { FotoPerfilExperto } from "@/componentes/expertos/FotoPerfilExperto";
 import type { PerfilExperto } from "@/funcionalidades/expertos/esquemas/perfil-experto.schema";
@@ -316,3 +316,4 @@ export function PanelPerfilExperto() {
     </main>
   );
 }
+

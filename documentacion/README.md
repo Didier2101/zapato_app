@@ -71,9 +71,11 @@ Los campos de tarifas, presupuestos, rangos y porcentajes comerciales usan forma
 
 Para desarrollo se puede iniciar Mailpit con `docker compose -f compose.mailpit.yml -p zapatero-mailpit up -d` desde la raíz del proyecto. Su bandeja está en `http://localhost:8025` y escucha SMTP en `localhost:1025`; ambos puertos están limitados a la máquina local. Mailpit captura correos de prueba y no es un servicio de envío real. Para habilitar el cambio de correo hay que configurar SMTP en el backend como se indica en su documentación y aplicar la migración `0018_cuenta_experto`.
 
-La página informativa `/para-empresas` usa la imagen local `public/imagen_page.jpg` en su portada. El proceso interactivo y el gráfico de afinidad son ejemplos explicativos; sus barras no representan resultados reales.
+Las portadas públicas usan una composición tipográfica sin fotografía. El proceso interactivo y el gráfico de afinidad son ejemplos explicativos; sus barras no representan resultados reales.
 
-El inicio, las páginas informativas de expertos, nosotros y trabaja con nosotros, y las pantallas de cuenta comparten el estilo de la página empresarial. El registro y el acceso presentan el logo local y el eslogan de la plataforma. Las fotografías de industria y laboratorio se sirven desde Unsplash mediante `next/image`; sus dos rutas están permitidas de forma explícita en `next.config.ts`. Estas imágenes remotas requieren conectividad con Unsplash. La misión y la visión se presentan en `/nosotros`.
+El inicio, las páginas informativas de expertos, nosotros y trabaja con nosotros, y las pantallas de cuenta comparten el sistema visual público. El registro y el acceso presentan el logo local y el eslogan de la plataforma. La misión y la visión se presentan en `/nosotros`.
+
+La identidad de la plataforma es **Criterio Activo**. La paleta global se define en `app/global.css` mediante `brand-navy` (`#0F172A`), `brand-amber` (`#D97706`) y `brand-white` (`#FFFFFF`), disponible como utilidades Tailwind, por ejemplo `text-brand-navy` y `bg-brand-amber`. El logo y el favicon están en `public/logo.jpeg` y `public/favicon.jpeg`.
 
 La tipografía global utiliza DM Sans para el texto y Space Grotesk para los encabezados, cargadas con `next/font/google`. Tailwind también ofrece `font-sans` y `font-display`; las fuentes se descargan durante la compilación y se sirven desde la aplicación.
 
@@ -83,12 +85,12 @@ La aplicación cuenta con una página `not-found.tsx` para rutas o recursos no e
 
 Los formularios de registro de empresa y experto usan React Hook Form y comparten los esquemas Zod estrictos de `src/funcionalidades/autenticacion/esquemas/registro.schema.ts`. Validan correo, contraseña de 12 a 128 caracteres, confirmación coincidente y consentimiento; la confirmación no se envía a la API. Las reglas de los datos enviados también se aplican antes de enviarlos a la API, que conserva su propia validación.
 
-El registro del experto solicita correo, contraseña y consentimiento; exige confirmar el correo antes de iniciar sesión. Después, el aviso de perfil muestra los requisitos pendientes para enviarlo a revisión. El inicio de sesión usa una cookie HttpOnly gestionada por FastAPI y confirma el acceso con ZapatoToast; el layout `/admin` valida la sesión con el endpoint administrativo antes de renderizar sus páginas. La cola lista perfiles pendientes y permite aprobarlos o rechazarlos con motivo.
+El registro del experto solicita correo, contraseña y consentimiento; exige confirmar el correo antes de iniciar sesión. Después, el aviso de perfil muestra los requisitos pendientes para enviarlo a revisión. El inicio de sesión usa una cookie HttpOnly gestionada por FastAPI y confirma el acceso con las notificaciones Criterio Activo; el layout `/admin` valida la sesión con el endpoint administrativo antes de renderizar sus páginas. La cola lista perfiles pendientes y permite aprobarlos o rechazarlos con motivo.
 
 ## Componentes visuales compartidos
 
-- Usa `zapatoToast.success(mensaje)`, `zapatoToast.error(mensaje)` o `zapatoToast.info(mensaje)` desde `@/componentes/notificaciones/ZapatoToast`. Las notificaciones se muestran en el layout raíz y pueden cerrarse manualmente.
-- Para confirmar una acción, importa `useZapatoSwal` desde `@/componentes/notificaciones/ZapatoSwal` y espera `confirmar({ titulo, mensaje, confirmar? })`. Devuelve `true` solo si la persona confirma; cancelar o pulsar Escape devuelve `false`. El proveedor está instalado en el layout raíz.
+- Usa `criterioActivoToast.success(mensaje)`, `criterioActivoToast.error(mensaje)` o `criterioActivoToast.info(mensaje)` desde `@/componentes/notificaciones/CriterioActivoToast`. Las notificaciones se muestran en el layout raíz y pueden cerrarse manualmente.
+- Para confirmar una acción, importa `useCriterioActivoSwal` desde `@/componentes/notificaciones/CriterioActivoSwal` y espera `confirmar({ titulo, mensaje, confirmar? })`. Devuelve `true` solo si la persona confirma; cancelar o pulsar Escape devuelve `false`. El proveedor está instalado en el layout raíz.
 - Las notificaciones animan su entrada y salida con Motion; el diálogo anima su entrada y conserva el comportamiento nativo de foco y Escape. Las animaciones respetan la preferencia del sistema para reducir el movimiento.
 - Los marcos público, empresarial, profesional y administrativo usan Motion para una entrada discreta del contenido; el proceso empresarial anima los cambios de paso. La navegación y los controles usan iconos Lucide cuando ayudan a identificar acciones, conservando etiquetas accesibles.
 - Lucide proporciona los iconos y Recharts los gráficos. El gráfico público de afinidad utiliza datos ilustrativos, no puntuaciones de expertos reales.

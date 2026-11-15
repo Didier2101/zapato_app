@@ -42,37 +42,37 @@ export function ProcesoEmpresa() {
       <div className="space-y-2">
         {pasos.map((item, posicion) => (
           <div
-            className={`relative flex w-full items-start gap-4 rounded-xl border p-5 text-left transition ${
+            className={`relative flex w-full items-start gap-4 rounded-xl p-5 text-left transition ${
               indice === posicion
-                ? "border-blue-200 bg-white shadow-sm"
-                : "border-transparent hover:border-slate-200 hover:bg-white"
+                ? "bg-brand-gray-50"
+                : "hover:bg-brand-gray-50"
             }`}
             key={item.titulo}
           >
             <button
               aria-label={`Ver paso ${posicion + 1}: ${item.titulo}`}
               aria-pressed={indice === posicion}
-              className="absolute inset-0 z-10 w-full cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+              className="absolute inset-0 z-10 w-full cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-amber"
               onClick={() => setIndice(posicion)}
               type="button"
             />
-            <span aria-hidden="true" className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg text-xs font-bold ${indice === posicion ? "bg-blue-600 text-white" : "bg-slate-200/70 text-slate-600"}`}>
+            <span aria-hidden="true" className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg text-xs font-bold ${indice === posicion ? "bg-brand-amber text-brand-navy" : "bg-brand-white text-brand-navy"}`}>
               {String(posicion + 1).padStart(2, "0")}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block font-semibold text-slate-900">{item.titulo}</span>
-              <span className="mt-1 block text-sm leading-6 text-slate-500">{item.descripcion}</span>
+              <span className="block font-semibold text-brand-navy">{item.titulo}</span>
+              <span className="mt-1 block text-sm leading-6 text-brand-navy">{item.descripcion}</span>
             </span>
-            <ArrowUpRight aria-hidden="true" className="mt-2 text-slate-400" size={16} />
+            <ArrowUpRight aria-hidden="true" className="mt-2 text-brand-amber" size={16} />
           </div>
         ))}
       </div>
-      <div aria-live="polite" className="flex min-h-[26rem] flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_14px_45px_rgba(15,23,42,0.06)] sm:p-8">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-5 text-xs">
-          <span className="flex items-center gap-2 font-semibold text-slate-700">
+      <div aria-live="polite" className="flex min-h-[26rem] flex-col rounded-2xl bg-brand-gray-50 p-6 sm:p-8">
+        <div className="flex items-center justify-between pb-5 text-xs">
+          <span className="flex items-center gap-2 font-semibold text-brand-navy">
             <ClipboardList aria-hidden="true" size={16} /> Tu proyecto técnico
           </span>
-          <span className="text-slate-400">Paso {indice + 1} / {pasos.length}</span>
+          <span className="text-brand-navy">Paso {indice + 1} / {pasos.length}</span>
         </div>
         <motion.div
           key={indice}
@@ -81,15 +81,15 @@ export function ProcesoEmpresa() {
           transition={{ duration: reducirMovimiento ? 0 : 0.2, ease: "easeOut" }}
           className="flex flex-1 flex-col justify-center py-8"
         >
-          <span className="grid h-12 w-12 place-items-center rounded-xl bg-blue-50 text-lg font-bold text-blue-600">
+          <span className="grid h-12 w-12 place-items-center rounded-xl border border-brand-amber text-lg font-bold text-brand-navy">
             {String(indice + 1).padStart(2, "0")}
           </span>
           <h3 className="mt-5 text-2xl font-semibold tracking-tight">{paso.titulo}</h3>
-          <p className="mt-3 max-w-md text-sm leading-7 text-slate-500">{paso.descripcion}</p>
+          <p className="mt-3 max-w-md text-sm leading-7 text-brand-navy">{paso.descripcion}</p>
           <ul className="mt-6 space-y-3">
             {paso.detalles.map((detalle) => (
-              <li className="flex items-center gap-3 text-sm text-slate-700" key={detalle}>
-                <span className="grid h-5 w-5 place-items-center rounded-full bg-emerald-50 text-emerald-600">
+              <li className="flex items-center gap-3 text-sm text-brand-navy" key={detalle}>
+                <span className="grid h-5 w-5 place-items-center rounded-full border border-brand-amber text-brand-amber">
                   <Check aria-hidden="true" size={13} />
                 </span>
                 {detalle}
@@ -97,7 +97,7 @@ export function ProcesoEmpresa() {
             ))}
           </ul>
         </motion.div>
-        <p className="border-t border-slate-100 pt-4 text-xs text-slate-400">
+        <p className="pt-4 text-xs text-brand-navy">
           La selección registra interés; no revela automáticamente las identidades.
         </p>
       </div>
@@ -132,18 +132,18 @@ export function AfinidadEmpresa() {
   }));
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_20px_65px_rgba(15,23,42,0.08)] sm:p-8">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-5">
-        <span className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+    <div className="rounded-2xl bg-brand-gray-50 p-5 sm:p-8">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-5">
+        <span className="flex items-center gap-2 text-sm font-semibold text-brand-navy">
           <GitCompareArrows aria-hidden="true" size={16} /> Afinidad del perfil
         </span>
-        <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">Ejemplo ilustrativo</span>
+        <span className="rounded-full border border-brand-amber px-3 py-1 text-xs font-medium text-brand-navy">Ejemplo ilustrativo</span>
       </div>
-      <label className="mt-6 block text-xs font-medium text-slate-500" htmlFor="necesidad-ejemplo">
+      <label className="mt-6 block text-xs font-medium text-brand-navy" htmlFor="necesidad-ejemplo">
         Necesidad técnica de ejemplo
       </label>
       <select
-        className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-3 text-sm text-slate-800 focus:outline-2 focus:outline-blue-600"
+        className="mt-2 w-full rounded-lg border border-brand-navy bg-brand-white px-3 py-3 text-sm text-brand-navy focus:outline-2 focus:outline-brand-amber"
         id="necesidad-ejemplo"
         onChange={(evento) => setIndice(Number(evento.target.value))}
         value={indice}
@@ -152,15 +152,15 @@ export function AfinidadEmpresa() {
           <option key={item.titulo} value={posicion}>{item.titulo}</option>
         ))}
       </select>
-      <div aria-live="polite" className="mt-6 rounded-xl bg-slate-50 p-5">
-        <p className="text-xs font-medium text-slate-500">Perfil anónimo de ejemplo</p>
-        <h3 className="mt-1 text-lg font-semibold text-slate-900">{ejemplo.perfil}</h3>
+      <div aria-live="polite" className="mt-6 rounded-xl bg-brand-white p-5">
+        <p className="text-xs font-medium text-brand-navy">Perfil anónimo de ejemplo</p>
+        <h3 className="mt-1 text-lg font-semibold text-brand-navy">{ejemplo.perfil}</h3>
         <div aria-hidden="true" className="mt-5 h-36 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={datosGrafico} layout="vertical" margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
               <XAxis domain={[0, 100]} hide type="number" />
-              <YAxis axisLine={false} dataKey="criterio" tick={{ fill: "#475569", fontSize: 11 }} tickLine={false} type="category" width={145} />
-              <Bar background={{ fill: "#e2e8f0", radius: 4 }} barSize={8} dataKey="valor" fill="#2563eb" isAnimationActive={false} radius={4} />
+              <YAxis axisLine={false} dataKey="criterio" tick={{ fill: "var(--color-brand-navy)", fontSize: 11 }} tickLine={false} type="category" width={145} />
+              <Bar background={{ fill: "var(--color-brand-white)", radius: 4 }} barSize={8} dataKey="valor" fill="var(--color-brand-amber)" isAnimationActive={false} radius={4} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -168,7 +168,7 @@ export function AfinidadEmpresa() {
           {ejemplo.criterios.map((criterio) => <li key={criterio}>{criterio}</li>)}
         </ul>
       </div>
-      <p className="mt-5 text-xs leading-5 text-slate-500">
+      <p className="mt-5 text-xs leading-5 text-brand-navy">
         Identidad reservada · Las barras son ilustrativas y no representan resultados reales.
       </p>
     </div>

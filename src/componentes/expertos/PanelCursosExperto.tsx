@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, RefreshCw, Send } from "lucide-react";
 import type { FormEvent } from "react";
-import { zapatoToast as toast } from "@/componentes/notificaciones/ZapatoToast";
+import { criterioActivoToast as toast } from "@/componentes/notificaciones/CriterioActivoToast";
 import type { CursoExperto } from "@/funcionalidades/expertos/esquemas/cursos.schema";
 import {
   consultarCursosExperto,
@@ -272,3 +272,4 @@ export function PanelCursosExperto({ cursoId }: { cursoId?: string }) {
     </main>
   );
 }
+

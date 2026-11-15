@@ -2,7 +2,7 @@
 
 import { Save } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { zapatoToast as toast } from "@/componentes/notificaciones/ZapatoToast";
+import { criterioActivoToast as toast } from "@/componentes/notificaciones/CriterioActivoToast";
 import { EntradaDecimal } from "@/componentes/comercial/EntradaDecimal";
 import { formatoEntradaInicial, leerNumeroColombiano } from "@/funcionalidades/comercial/formato-numero";
 import type { PerfilExperto } from "@/funcionalidades/expertos/esquemas/perfil-experto.schema";
@@ -162,3 +162,4 @@ export function ConfiguracionDisponibilidadExperto({
     </section>
   );
 }
+

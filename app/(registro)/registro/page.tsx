@@ -21,7 +21,7 @@ export default function Page({ searchParams }: Props) {
         fallback={
           <div
             aria-label="Cargando registro"
-            className="h-96 w-full max-w-md animate-pulse rounded-2xl bg-slate-100"
+            className="h-96 w-full max-w-md animate-pulse rounded-2xl bg-brand-white"
           />
         }
       >

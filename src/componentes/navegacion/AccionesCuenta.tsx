@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
-import { zapatoToast as toast } from "@/componentes/notificaciones/ZapatoToast";
-import { useZapatoSwal } from "@/componentes/notificaciones/ZapatoSwal";
+import { criterioActivoToast as toast } from "@/componentes/notificaciones/CriterioActivoToast";
+import { useCriterioActivoSwal } from "@/componentes/notificaciones/CriterioActivoSwal";
 import type { UsuarioSesion } from "@/funcionalidades/autenticacion/esquemas/autenticacion.schema";
 import {
   cerrarSesion,
@@ -21,7 +21,7 @@ type EstadoSesion =
 
 export function AccionesCuenta() {
   const router = useRouter();
-  const confirmar = useZapatoSwal();
+  const confirmar = useCriterioActivoSwal();
   const salidaPendiente = useRef(false);
   const [sesion, setSesion] = useState<EstadoSesion>({ tipo: "cargando" });
   const [saliendo, setSaliendo] = useState(false);
@@ -121,3 +121,4 @@ export function AccionesCuenta() {
     </div>
   );
 }
+

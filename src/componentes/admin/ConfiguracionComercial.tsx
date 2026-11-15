@@ -2,8 +2,8 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { Plus, RefreshCw, Save, Trash2 } from "lucide-react";
-import { useZapatoSwal } from "@/componentes/notificaciones/ZapatoSwal";
-import { zapatoToast as toast } from "@/componentes/notificaciones/ZapatoToast";
+import { useCriterioActivoSwal } from "@/componentes/notificaciones/CriterioActivoSwal";
+import { criterioActivoToast as toast } from "@/componentes/notificaciones/CriterioActivoToast";
 import { EntradaDecimal } from "@/componentes/comercial/EntradaDecimal";
 import { type ConfiguracionComercial } from "@/funcionalidades/comercial/esquemas";
 import { formatoEntradaInicial, leerNumeroColombiano } from "@/funcionalidades/comercial/formato-numero";
@@ -31,7 +31,7 @@ export function ConfiguracionComercialPanel() {
   const [error, setError] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
   const [intento, setIntento] = useState(0);
-  const confirmar = useZapatoSwal();
+  const confirmar = useCriterioActivoSwal();
   useEffect(() => {
     let vigente = true;
     consultarConfiguracionComercial().then((resultado) => {
@@ -91,3 +91,4 @@ export function ConfiguracionComercialPanel() {
     </form>}
   </main>;
 }
+

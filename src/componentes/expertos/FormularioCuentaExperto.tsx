@@ -14,9 +14,9 @@ import { registrarCuentaExperto } from "@/servicios/autenticacion.service";
 import { ErrorApi } from "@/servicios/expertos.service";
 
 const claseCampo =
-  "grid gap-1.5 text-sm font-semibold text-slate-700";
+  "grid gap-1.5 text-sm font-semibold text-brand-navy";
 const claseEntrada =
-  "min-h-12 w-full rounded-lg border border-slate-200 bg-white px-3 font-normal text-slate-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 aria-[invalid=true]:border-red-600";
+  "min-h-12 w-full rounded-lg bg-brand-gray-50 px-3 font-normal text-brand-navy outline-none transition focus:ring-2 focus:ring-brand-amber";
 export function FormularioCuentaExperto() {
   const [mensaje, setMensaje] = useState<string | null>(null);
   const [mostrarContrasena, setMostrarContrasena] = useState(false);
@@ -57,15 +57,15 @@ export function FormularioCuentaExperto() {
 
   return (
     <section className="w-full">
-      <h2 className="text-base font-semibold text-slate-900">Cuenta de experto</h2>
+      <h2 className="text-base font-semibold text-brand-navy">Cuenta de experto</h2>
       {mensaje ? (
-        <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900" role="status">
+        <div className="mt-4 rounded-lg border border-brand-amber bg-brand-white p-4 text-sm text-brand-navy" role="status">
           <p>{mensaje}</p>
           <Link className="mt-3 inline-block font-semibold underline" href="/reenviar-confirmacion">Solicitar otro enlace</Link>
         </div>
       ) : (
       <>
-      <p className="mt-1 text-sm leading-6 text-slate-500">
+      <p className="mt-1 text-sm leading-6 text-brand-navy">
         Confirma tu correo para ingresar, completar tu perfil y adjuntar tus documentos.
       </p>
 
@@ -75,12 +75,13 @@ export function FormularioCuentaExperto() {
           <input
             type="email"
             autoComplete="email"
+            placeholder="nombre@correo.com"
             {...register("correo")}
             aria-invalid={Boolean(errors.correo)}
             className={claseEntrada}
           />
           {errors.correo && (
-            <span className="font-normal text-red-700" role="alert">
+            <span className="font-normal text-brand-navy" role="alert">
               {errors.correo.message}
             </span>
           )}
@@ -92,12 +93,13 @@ export function FormularioCuentaExperto() {
             <input
               type={mostrarContrasena ? "text" : "password"}
               autoComplete="new-password"
+              placeholder="Crea una contraseña"
               {...register("contrasena", { deps: "confirmar_contrasena" })}
               aria-invalid={Boolean(errors.contrasena)}
               className={`${claseEntrada} pr-12`}
             />
             <button
-              className="absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded text-slate-500 hover:bg-slate-100  "
+              className="absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded text-brand-navy hover:bg-brand-amber hover:text-brand-white"
               type="button"
               onClick={() => setMostrarContrasena((valor) => !valor)}
               aria-label={mostrarContrasena ? "Ocultar contraseña" : "Mostrar contraseña"}
@@ -106,11 +108,11 @@ export function FormularioCuentaExperto() {
               {mostrarContrasena ? <EyeOff aria-hidden="true" size={20} /> : <Eye aria-hidden="true" size={20} />}
             </button>
           </span>
-          <small className="font-normal text-slate-500">
+          <small className="font-normal text-brand-navy">
             Usa al menos 12 caracteres.
           </small>
           {errors.contrasena && (
-            <span className="font-normal text-red-700" role="alert">
+            <span className="font-normal text-brand-navy" role="alert">
               {errors.contrasena.message}
             </span>
           )}
@@ -118,19 +120,19 @@ export function FormularioCuentaExperto() {
 
         <ConfirmarContrasena error={errors.confirmar_contrasena?.message} register={register} />
 
-        <label className="flex items-start gap-3 text-sm leading-6 text-slate-600 ">
+        <label className="flex items-start gap-3 text-sm leading-6 text-brand-navy">
           <input
             type="checkbox"
             {...register("acepta_tratamiento_datos", {
               setValueAs: (valor: boolean) => valor === true,
             })}
-            className="mt-1 h-4 w-4 accent-blue-700"
+            className="mt-1 h-4 w-4 accent-brand-amber"
           />
           <span>
             Acepto el tratamiento de mis datos personales para crear y
             administrar mi cuenta. *
             {errors.acepta_tratamiento_datos && (
-              <span className="block text-red-700" role="alert">
+              <span className="block text-brand-navy" role="alert">
                 {errors.acepta_tratamiento_datos.message}
               </span>
             )}
@@ -138,13 +140,13 @@ export function FormularioCuentaExperto() {
         </label>
 
         {errorApi && (
-          <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">
+          <p className="rounded-lg border border-brand-amber bg-brand-white p-3 text-sm text-brand-navy" role="alert">
             {errorApi}
           </p>
         )}
 
         <button
-          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-wait disabled:opacity-60"
+          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-navy px-5 font-semibold text-brand-white transition hover:bg-brand-amber hover:text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-amber disabled:cursor-wait disabled:opacity-60"
           type="submit"
           disabled={isSubmitting}
         >
@@ -155,13 +157,13 @@ export function FormularioCuentaExperto() {
       </>
       )}
 
-      <p className="mt-4 text-sm text-slate-600 ">
+      <p className="mt-4 text-sm text-brand-navy">
         ¿Ya tienes cuenta?{" "}
-        <Link className="font-semibold text-blue-700 underline" href="/acceso">
+        <Link className="font-semibold text-brand-navy underline decoration-brand-amber" href="/acceso">
           Inicia sesión
         </Link>
       </p>
-      {!mensaje && <p className="mt-3 text-sm text-slate-600"><Link className="font-semibold text-blue-700 underline" href="/reenviar-confirmacion">Reenviar confirmación</Link></p>}
+      {!mensaje && <p className="mt-3 text-sm text-brand-navy"><Link className="font-semibold text-brand-navy underline decoration-brand-amber" href="/reenviar-confirmacion">Reenviar confirmación</Link></p>}
     </section>
   );
 }

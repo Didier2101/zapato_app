@@ -12,7 +12,7 @@ import { z } from "zod";
 const URL_API =
   process.env.NEXT_PUBLIC_API_URL ?? "/api/v1";
 
-export const eventoPerfilActualizado = "zapatero:perfil-actualizado";
+export const eventoPerfilActualizado = "criterio-activo:perfil-actualizado";
 
 export async function consultarRequisitosPerfil() {
   let respuesta: Response;

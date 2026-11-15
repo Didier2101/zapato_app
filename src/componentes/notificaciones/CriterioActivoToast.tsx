@@ -33,7 +33,7 @@ function mostrar(tipo: TipoToast, mensaje: string) {
   return id;
 }
 
-export const zapatoToast = {
+export const criterioActivoToast = {
   success: (mensaje: string) => mostrar("success", mensaje),
   error: (mensaje: string) => mostrar("error", mensaje),
   info: (mensaje: string) => mostrar("info", mensaje),
@@ -50,22 +50,22 @@ function suscribir(notificar: () => void) {
 const estilos = {
   success: {
     icono: CheckCircle2,
-    fondo: "bg-emerald-50 text-emerald-700",
+    fondo: "border border-brand-amber text-brand-amber",
     titulo: "Operación exitosa",
   },
   error: {
     icono: CircleAlert,
-    fondo: "bg-red-50 text-red-700",
+    fondo: "border border-brand-navy bg-brand-navy text-brand-white",
     titulo: "No se pudo completar",
   },
   info: {
     icono: Info,
-    fondo: "bg-blue-50 text-blue-700",
+    fondo: "border border-brand-amber text-brand-amber",
     titulo: "Información",
   },
 } as const;
 
-export function ZapatoToast() {
+export function CriterioActivoToast() {
   const reducirMovimiento = useReducedMotion();
   const items = useSyncExternalStore(
     suscribir,
@@ -84,7 +84,7 @@ export function ZapatoToast() {
         const Icono = estilo.icono;
         return (
           <motion.div
-            className="pointer-events-auto flex w-full items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xl shadow-slate-900/10"
+            className="pointer-events-auto flex w-full items-start gap-3 rounded-xl border border-brand-navy bg-brand-white p-4"
             key={item.id}
             role={item.tipo === "error" ? "alert" : "status"}
             initial={reducirMovimiento ? false : { opacity: 0, y: -12, scale: 0.98 }}
@@ -96,12 +96,12 @@ export function ZapatoToast() {
               <Icono aria-hidden="true" size={20} />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-slate-900">{estilo.titulo}</p>
-              <p className="mt-1 break-words text-sm leading-5 text-slate-600">{item.mensaje}</p>
+              <p className="text-sm font-semibold text-brand-navy">{estilo.titulo}</p>
+              <p className="mt-1 break-words text-sm leading-5 text-brand-navy">{item.mensaje}</p>
             </div>
             <button
               aria-label="Cerrar notificación"
-              className="rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-blue-600"
+              className="rounded-md p-1 text-brand-navy transition hover:bg-brand-amber hover:text-brand-white focus-visible:outline-2 focus-visible:outline-brand-amber"
               onClick={() => cerrar(item.id)}
               type="button"
             >

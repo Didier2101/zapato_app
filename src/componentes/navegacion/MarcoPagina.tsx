@@ -1,8 +1,8 @@
 import Link from "next/link";
-import Image from "next/image";
 import type { ReactNode } from "react";
 import { AccionesCuenta } from "@/componentes/navegacion/AccionesCuenta";
 import { ContenidoAnimado } from "@/componentes/navegacion/ContenidoAnimado";
+import { LogoMarca } from "@/componentes/navegacion/LogoMarca";
 import { BookOpen, BriefcaseBusiness, Building2, CalendarDays, ClipboardList, LayoutDashboard, Settings, UserRound } from "lucide-react";
 import { AvisoPerfilIncompleto } from "@/componentes/expertos/AvisoPerfilIncompleto";
 import { AvisoPerfilAprobado } from "@/componentes/expertos/AvisoPerfilAprobado";
@@ -38,21 +38,14 @@ export function MarcoPagina({ children, tipo = "experto" }: Props) {
           <Link
             className="font-semibold tracking-tight text-slate-950 no-underline"
             href={inicio}
-            aria-label={`Zapatero a tu zapato, inicio de ${tipo}`}
+            aria-label={`Criterio Activo, inicio de ${tipo}`}
           >
-            <Image
-              src="/logo_zapatero.jpg"
-              alt="Zapatero a tu zapato"
-              width={1440}
-              height={960}
-              className="h-11 w-32 object-cover"
-              priority
-            />
+            <LogoMarca className="text-lg font-bold tracking-tight" />
           </Link>
           <nav className="flex flex-wrap items-center gap-x-5 gap-y-3 text-sm font-medium text-slate-500" aria-label={`Navegación de ${tipo}`}>
             {enlacesPorRol[tipo].map((enlace) => (
               <Link
-                className="inline-flex items-center gap-1.5 transition hover:text-blue-700"
+                className="inline-flex items-center gap-1.5 transition hover:text-brand-amber"
                 href={enlace.href}
                 key={enlace.href}
               >

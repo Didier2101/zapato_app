@@ -3,7 +3,7 @@
 import { ArrowLeft, ArrowRight, Send, Upload } from "lucide-react";
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { zapatoToast as toast } from "@/componentes/notificaciones/ZapatoToast";
+import { criterioActivoToast as toast } from "@/componentes/notificaciones/CriterioActivoToast";
 import { ingenieriasDisponibles } from "@/funcionalidades/expertos/catalogos/ingenierias";
 import type {
   DatosPerfilExperto,
@@ -550,3 +550,4 @@ export function FormularioPerfilExperto({
     </main>
   );
 }
+

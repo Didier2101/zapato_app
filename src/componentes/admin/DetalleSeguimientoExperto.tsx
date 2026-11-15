@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Check, RotateCcw } from "lucide-react";
-import { zapatoToast as toast } from "@/componentes/notificaciones/ZapatoToast";
+import { criterioActivoToast as toast } from "@/componentes/notificaciones/CriterioActivoToast";
 import type { ExpertoPendiente } from "@/funcionalidades/admin/esquemas/revision-expertos.schema";
 import {
   aprobarExperto,
@@ -375,3 +375,4 @@ export function DetalleSeguimientoExperto() {
     </main>
   );
 }
+

@@ -5,7 +5,6 @@ import {
 
 const audiencia: AudienciaPublica = {
   tema: "experto",
-  etiqueta: "Para especialistas · tu experiencia cuenta",
   titulo: "Que tu conocimiento llegue",
   destacado: "al reto correcto.",
   descripcion:

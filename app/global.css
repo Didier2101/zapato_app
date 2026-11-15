@@ -3,6 +3,11 @@
 @theme inline {
   --font-display: var(--font-space-grotesk), sans-serif;
   --font-sans: var(--font-dm-sans), sans-serif;
+  --font-logo: var(--font-quicksand), sans-serif;
+  --color-brand-navy: #0f172a;
+  --color-brand-amber: #d97706;
+  --color-brand-white: #ffffff;
+  --color-brand-gray-50: #f9fafb;
 }
 
 h1,

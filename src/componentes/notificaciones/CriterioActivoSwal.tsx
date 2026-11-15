@@ -26,7 +26,7 @@ type Solicitud = {
 
 type Confirmar = (opciones: OpcionesConfirmacion) => Promise<boolean>;
 
-const ContextoZapatoSwal = createContext<Confirmar | null>(null);
+const ContextoCriterioActivoSwal = createContext<Confirmar | null>(null);
 
 function DialogoConfirmacion({
   solicitud,
@@ -51,9 +51,9 @@ function DialogoConfirmacion({
 
   return (
     <dialog
-      aria-describedby="zapato-swal-mensaje"
-      aria-labelledby="zapato-swal-titulo"
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/60"
+      aria-describedby="criterio-activo-swal-mensaje"
+      aria-labelledby="criterio-activo-swal-titulo"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-brand-navy bg-brand-white p-0 text-brand-navy backdrop:bg-brand-navy"
       onCancel={(evento) => {
         evento.preventDefault();
         terminar(false);
@@ -67,27 +67,27 @@ function DialogoConfirmacion({
         className="p-6 sm:p-8"
       >
         <div className="flex items-start justify-between gap-4">
-          <span className="grid h-12 w-12 place-items-center rounded-xl bg-amber-50 text-amber-700">
+          <span className="grid h-12 w-12 place-items-center rounded-xl border border-brand-amber text-brand-amber">
             <AlertTriangle aria-hidden="true" size={22} />
           </span>
           <button
             aria-label="Cerrar confirmación"
-            className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-blue-600"
+            className="rounded-lg p-2 text-brand-navy hover:bg-brand-amber hover:text-brand-white focus-visible:outline-2 focus-visible:outline-brand-amber"
             onClick={() => terminar(false)}
             type="button"
           >
             <X aria-hidden="true" size={18} />
           </button>
         </div>
-        <h2 className="mt-5 text-xl font-semibold tracking-tight" id="zapato-swal-titulo">
+        <h2 className="mt-5 text-xl font-semibold tracking-tight" id="criterio-activo-swal-titulo">
           {solicitud.opciones.titulo}
         </h2>
-        <p className="mt-3 text-sm leading-6 text-slate-600" id="zapato-swal-mensaje">
+        <p className="mt-3 text-sm leading-6 text-brand-navy" id="criterio-activo-swal-mensaje">
           {solicitud.opciones.mensaje}
         </p>
         <div className="mt-7 flex justify-end gap-3">
           <button
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-brand-navy px-4 text-sm font-semibold text-brand-navy hover:bg-brand-amber hover:text-brand-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-amber"
             onClick={() => terminar(false)}
             ref={cancelar}
             type="button"
@@ -96,7 +96,7 @@ function DialogoConfirmacion({
             <span className="max-lg:sr-only">{solicitud.opciones.cancelar ?? "Cancelar"}</span>
           </button>
           <button
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand-amber px-4 text-sm font-semibold text-brand-white hover:bg-brand-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-amber"
             onClick={() => terminar(true)}
             type="button"
           >
@@ -109,7 +109,7 @@ function DialogoConfirmacion({
   );
 }
 
-export function ProveedorZapatoSwal({ children }: { children: ReactNode }) {
+export function ProveedorCriterioActivoSwal({ children }: { children: ReactNode }) {
   const cola = useRef<Solicitud[]>([]);
   const solicitudActual = useRef<Solicitud | null>(null);
   const [solicitud, setSolicitud] = useState<Solicitud | null>(null);
@@ -145,17 +145,17 @@ export function ProveedorZapatoSwal({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <ContextoZapatoSwal.Provider value={confirmar}>
+    <ContextoCriterioActivoSwal.Provider value={confirmar}>
       {children}
       {solicitud && <DialogoConfirmacion solicitud={solicitud} terminar={terminar} />}
-    </ContextoZapatoSwal.Provider>
+    </ContextoCriterioActivoSwal.Provider>
   );
 }
 
-export function useZapatoSwal() {
-  const confirmar = useContext(ContextoZapatoSwal);
+export function useCriterioActivoSwal() {
+  const confirmar = useContext(ContextoCriterioActivoSwal);
   if (!confirmar) {
-    throw new Error("useZapatoSwal requiere ProveedorZapatoSwal.");
+    throw new Error("useCriterioActivoSwal requiere ProveedorCriterioActivoSwal.");
   }
   return confirmar;
 }

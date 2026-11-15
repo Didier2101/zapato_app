@@ -3,8 +3,8 @@
 import { Pencil, Plus, RefreshCw, Save, Send, Trash2, Upload, Undo2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { useZapatoSwal } from "@/componentes/notificaciones/ZapatoSwal";
-import { zapatoToast as toast } from "@/componentes/notificaciones/ZapatoToast";
+import { useCriterioActivoSwal } from "@/componentes/notificaciones/CriterioActivoSwal";
+import { criterioActivoToast as toast } from "@/componentes/notificaciones/CriterioActivoToast";
 import type {
   CursoAdmin,
   CursoDatos,
@@ -32,7 +32,7 @@ function mensajeError(error: unknown): string {
 }
 
 export function GestorCursos() {
-  const confirmar = useZapatoSwal();
+  const confirmar = useCriterioActivoSwal();
   const [cursos, setCursos] = useState<CursoAdmin[]>([]);
   const [cursoId, setCursoId] = useState<string | undefined>();
   const [borrador, setBorrador] = useState<CursoDatos>(cursoVacio);
@@ -517,3 +517,4 @@ export function GestorCursos() {
     </main>
   );
 }
+
