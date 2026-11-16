@@ -1,15 +1,15 @@
 import { z } from "zod";
 
 export const esquemaDatosPerfilEmpresa = z.object({
-  razon_social: z.string().trim().min(2).max(200),
+  razon_social: z.string().trim().min(2, "La razón social debe tener al menos 2 caracteres.").max(200, "La razón social no puede superar 200 caracteres."),
   nit: z
     .string()
     .trim()
     .regex(/^\d{9}(-?\d)?$/, "Ingresa 9 dígitos y, si aplica, el dígito de verificación."),
-  sector: z.string().trim().min(2).max(120),
-  ciudad: z.string().trim().min(2).max(120),
-  direccion: z.string().trim().min(5).max(300),
-  nombre_contacto: z.string().trim().min(2).max(160),
+  sector: z.string().trim().min(2, "Selecciona un sector válido.").max(120, "El sector no puede superar 120 caracteres."),
+  ciudad: z.string().trim().min(2, "La ciudad debe tener al menos 2 caracteres.").max(120, "La ciudad no puede superar 120 caracteres."),
+  direccion: z.string().trim().min(5, "La dirección debe tener al menos 5 caracteres.").max(300, "La dirección no puede superar 300 caracteres."),
+  nombre_contacto: z.string().trim().min(2, "El nombre debe tener al menos 2 caracteres.").max(160, "El nombre no puede superar 160 caracteres."),
   telefono_contacto: z
     .string()
     .trim()

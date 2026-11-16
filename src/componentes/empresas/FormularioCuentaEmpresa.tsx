@@ -78,7 +78,7 @@ export function FormularioCuentaEmpresa() {
             {...register("correo")}
           />
           {errors.correo && (
-            <span className="font-normal text-brand-navy" role="alert">
+            <span className="font-normal text-red-700" role="alert">
               {errors.correo.message}
             </span>
           )}
@@ -109,7 +109,7 @@ export function FormularioCuentaEmpresa() {
             Debe tener al menos 12 caracteres.
           </span>
           {errors.contrasena && (
-            <span className="font-normal text-brand-navy" role="alert">
+            <span className="font-normal text-red-700" role="alert">
               {errors.contrasena.message}
             </span>
           )}
@@ -127,7 +127,7 @@ export function FormularioCuentaEmpresa() {
             Acepto el tratamiento de mis datos personales para crear y
             administrar la cuenta empresarial. *
             {errors.acepta_tratamiento_datos && (
-              <span className="block text-brand-navy" role="alert">
+              <span className="block text-red-700" role="alert">
                 {errors.acepta_tratamiento_datos.message}
               </span>
             )}

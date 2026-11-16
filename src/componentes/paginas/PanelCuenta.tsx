@@ -42,14 +42,16 @@ const secciones: Record<"empresa" | "experto", Seccion[]> = {
 };
 
 export function PanelCuenta({ tipo }: { tipo: "empresa" | "experto" }) {
+  const esExperto = tipo === "experto";
+
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
       <header className="max-w-3xl">
-        <p className="text-xs font-bold uppercase tracking-[0.14em] text-blue-700">
+        <p className={`text-xs font-bold uppercase tracking-[0.14em] ${esExperto ? "text-brand-amber" : "text-blue-700"}`}>
           {tipo === "empresa" ? "Espacio empresarial" : "Espacio profesional"}
         </p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">Tu panel de control</h1>
-        <p className="mt-3 leading-7 text-slate-600">
+        <h1 className={`mt-3 text-3xl font-semibold tracking-tight sm:text-4xl ${esExperto ? "text-brand-navy" : "text-slate-950"}`}>Tu panel de control</h1>
+        <p className={`mt-3 leading-7 ${esExperto ? "text-brand-navy" : "text-slate-600"}`}>
           {tipo === "empresa" ? "Gestiona tu empresa y encuentra la experiencia que necesitas." : "Gestiona tu perfil, formación y oportunidades en un solo lugar."}
         </p>
       </header>
@@ -58,19 +60,23 @@ export function PanelCuenta({ tipo }: { tipo: "empresa" | "experto" }) {
           const contenido = (
             <>
               <div className="flex items-start justify-between gap-3">
-                <span className="grid h-12 w-12 place-items-center rounded-xl bg-blue-50 text-blue-700"><Icono aria-hidden="true" size={22} /></span>
-                {href ? <ArrowUpRight aria-hidden="true" className="text-slate-400" size={20} /> : <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">Próximamente</span>}
+                <span className={`grid h-12 w-12 place-items-center rounded-xl ${esExperto ? "bg-brand-gray-50 text-brand-amber" : "bg-blue-50 text-blue-700"}`}><Icono aria-hidden="true" size={22} /></span>
+                {href ? <ArrowUpRight aria-hidden="true" className={esExperto ? "text-brand-amber" : "text-slate-400"} size={20} /> : <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${esExperto ? "bg-brand-gray-50 text-brand-navy" : "bg-slate-100 text-slate-600"}`}>Próximamente</span>}
               </div>
-              <h2 className="mt-5 text-lg font-semibold text-slate-950">{titulo}</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-600">{descripcion}</p>
+              <h2 className={`mt-5 text-lg font-semibold ${esExperto ? "text-brand-navy" : "text-slate-950"}`}>{titulo}</h2>
+              <p className={`mt-2 text-sm leading-6 ${esExperto ? "text-brand-navy" : "text-slate-600"}`}>{descripcion}</p>
             </>
           );
           return href ? (
             <TarjetaAnimada key={titulo}>
-              <Link href={href} className="block h-full rounded-2xl border border-slate-200 bg-white p-6 transition hover:border-blue-300 hover:shadow-sm">{contenido}</Link>
+              <Link href={href} className={esExperto
+                ? "block h-full rounded-2xl border border-transparent bg-brand-white p-6 text-brand-navy transition hover:border-brand-amber hover:bg-brand-gray-50 hover:shadow-sm"
+                : "block h-full rounded-2xl border border-slate-200 bg-white p-6 transition hover:border-blue-300 hover:shadow-sm"}>{contenido}</Link>
             </TarjetaAnimada>
           ) : (
-            <section key={titulo} className="rounded-2xl border border-slate-200 bg-white p-6">{contenido}</section>
+            <section key={titulo} className={esExperto
+              ? "rounded-2xl border border-transparent bg-brand-white p-6 text-brand-navy"
+              : "rounded-2xl border border-slate-200 bg-white p-6"}>{contenido}</section>
           );
         })}
       </div>

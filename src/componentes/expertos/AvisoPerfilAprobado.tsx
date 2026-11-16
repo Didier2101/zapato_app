@@ -66,17 +66,17 @@ export function AvisoPerfilAprobado() {
 
   return (
     <>
-      {errorConexion && <p role="status" className="mx-auto mt-4 max-w-6xl rounded-xl bg-red-50 p-4 text-sm text-red-800">{errorConexion}</p>}
+      {errorConexion && <p role="status" className="mx-auto mt-4 max-w-6xl rounded-xl bg-brand-gray-50 p-4 text-sm text-brand-navy">{errorConexion}</p>}
       {aprobacion && (
-        <aside role="status" className="mx-auto mt-4 flex max-w-6xl items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950">
+        <aside role="status" className="mx-auto mt-4 flex max-w-6xl items-start gap-3 rounded-xl bg-brand-gray-50 p-4 text-sm text-brand-navy">
           <CheckCircle2 size={20} aria-hidden="true" className="shrink-0" />
           <div className="min-w-0 flex-1">
             <p className="font-semibold">Tu perfil fue aprobado por administración.</p>
             <p className="mt-1">Consulta tus cursos obligatorios y el estado de tu perfil para conocer los siguientes pasos.</p>
             <Link href="/expertos/cursos" className="mt-2 inline-block font-semibold underline">Ir a mis cursos</Link>
-            {errorLectura && <p role="alert" className="mt-2 text-red-800">{errorLectura}</p>}
+            {errorLectura && <p role="alert" className="mt-2 text-brand-navy">{errorLectura}</p>}
           </div>
-          <button type="button" disabled={guardando} onClick={() => void cerrarAviso()} aria-label="Marcar notificación de aprobación como leída" className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 font-semibold hover:bg-emerald-100 disabled:opacity-50">
+          <button type="button" disabled={guardando} onClick={() => void cerrarAviso()} aria-label="Marcar notificación de aprobación como leída" className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 font-semibold hover:bg-brand-gray-50 disabled:opacity-50">
             <X size={18} aria-hidden="true" /><span className="max-lg:sr-only">Entendido</span>
           </button>
         </aside>

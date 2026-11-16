@@ -19,7 +19,8 @@ type EstadoSesion =
   | { tipo: "autenticada"; usuario: UsuarioSesion }
   | { tipo: "error" };
 
-export function AccionesCuenta() {
+export function AccionesCuenta({ tipo = "empresa" }: { tipo?: "empresa" | "experto" }) {
+  const esExperto = tipo === "experto";
   const router = useRouter();
   const confirmar = useCriterioActivoSwal();
   const salidaPendiente = useRef(false);
@@ -74,7 +75,7 @@ export function AccionesCuenta() {
     return (
       <span
         aria-label="Verificando sesión"
-        className="inline-flex h-10 w-24 animate-pulse rounded-md bg-slate-200 "
+        className={`inline-flex h-10 w-24 animate-pulse rounded-md ${esExperto ? "bg-brand-gray-50" : "bg-slate-200"}`}
       />
     );
   }
@@ -82,7 +83,9 @@ export function AccionesCuenta() {
   if (sesion.tipo === "anonima") {
     return (
       <Link
-        className="rounded-lg bg-blue-700 px-4 py-2.5 font-semibold text-white transition hover:bg-blue-800"
+        className={esExperto
+          ? "rounded-lg bg-brand-navy px-4 py-2.5 font-semibold text-brand-white transition hover:bg-brand-amber hover:text-brand-navy"
+          : "rounded-lg bg-blue-700 px-4 py-2.5 font-semibold text-white transition hover:bg-blue-800"}
         href="/acceso"
       >
         Ingresar
@@ -93,7 +96,7 @@ export function AccionesCuenta() {
   if (sesion.tipo === "error") {
     return (
       <span
-        className="max-w-48 text-xs text-red-700 "
+        className={`max-w-48 text-xs ${esExperto ? "text-brand-navy" : "text-red-700"}`}
         role="status"
       >
         No se pudo verificar la sesión
@@ -104,13 +107,15 @@ export function AccionesCuenta() {
   return (
     <div className="flex flex-wrap items-center gap-3">
       <span
-        className="max-w-48 truncate text-sm font-semibold text-slate-900"
+        className={`max-w-48 truncate text-sm font-semibold ${esExperto ? "text-brand-navy" : "text-slate-900"}`}
         title={sesion.usuario.correo}
       >
         {sesion.usuario.nombre_completo?.trim() || sesion.usuario.correo}
       </span>
       <button
-        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700 disabled:cursor-wait disabled:opacity-60"
+        className={esExperto
+          ? "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-transparent bg-brand-white px-4 text-sm font-semibold text-brand-navy transition hover:border-brand-amber hover:text-brand-amber disabled:cursor-wait disabled:opacity-60"
+          : "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700 disabled:cursor-wait disabled:opacity-60"}
         type="button"
         onClick={salir}
         disabled={saliendo}
@@ -121,4 +126,3 @@ export function AccionesCuenta() {
     </div>
   );
 }
-

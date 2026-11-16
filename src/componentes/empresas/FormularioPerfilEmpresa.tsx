@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import {
+  esquemaBorradorPerfilEmpresa,
   esquemaDatosPerfilEmpresa,
   type PerfilEmpresa,
 } from "@/funcionalidades/empresas/esquemas/perfil-empresa.schema";
@@ -44,6 +45,8 @@ export function FormularioPerfilEmpresa({
     register,
     handleSubmit,
     getValues,
+    setError: setErrorCampo,
+    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<DatosPerfil>({
     resolver: zodResolver(esquemaDatosPerfilEmpresa),
@@ -78,9 +81,32 @@ export function FormularioPerfilEmpresa({
   async function guardarBorrador() {
     setErrorApi(null);
     setBorradorGuardado(false);
+    clearErrors();
+    const borrador = esquemaBorradorPerfilEmpresa.safeParse(getValues());
+    if (!borrador.success) {
+      const campos: (keyof DatosPerfil)[] = [
+        "razon_social",
+        "nit",
+        "sector",
+        "ciudad",
+        "direccion",
+        "nombre_contacto",
+        "telefono_contacto",
+      ];
+      for (const incidencia of borrador.error.issues) {
+        const campo = campos.find((nombre) => nombre === incidencia.path[0]);
+        if (campo) {
+          setErrorCampo(campo, {
+            type: "zod",
+            message: incidencia.message,
+          });
+        }
+      }
+      return;
+    }
     setGuardandoBorrador(true);
     try {
-      await guardarBorradorPerfilEmpresa(getValues());
+      await guardarBorradorPerfilEmpresa(borrador.data);
       setBorradorGuardado(true);
     } catch (error: unknown) {
       setErrorApi(
@@ -129,7 +155,7 @@ export function FormularioPerfilEmpresa({
         empresa y los datos básicos de contacto.
       </p>
 
-      <form className="mt-7 grid gap-5" onSubmit={handleSubmit(completarPerfil)}>
+      <form className="mt-7 grid gap-5" noValidate onSubmit={handleSubmit(completarPerfil)}>
         <div className="grid gap-5 sm:grid-cols-2">
           {campo("razon_social", "Razón social")}
           {campo("nit", "NIT", { placeholder: "900123456-7" })}
@@ -149,7 +175,7 @@ export function FormularioPerfilEmpresa({
             </select>
             {errors.sector && (
               <span className="font-normal text-red-700" role="alert">
-                Selecciona un sector.
+                {errors.sector.message}
               </span>
             )}
           </label>

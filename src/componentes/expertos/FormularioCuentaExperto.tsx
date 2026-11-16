@@ -81,7 +81,7 @@ export function FormularioCuentaExperto() {
             className={claseEntrada}
           />
           {errors.correo && (
-            <span className="font-normal text-brand-navy" role="alert">
+            <span className="font-normal text-red-700" role="alert">
               {errors.correo.message}
             </span>
           )}
@@ -99,7 +99,7 @@ export function FormularioCuentaExperto() {
               className={`${claseEntrada} pr-12`}
             />
             <button
-              className="absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded text-brand-navy hover:bg-brand-amber hover:text-brand-white"
+              className="absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded text-brand-navy hover:bg-brand-gray-50 hover:text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-amber hover:text-brand-white"
               type="button"
               onClick={() => setMostrarContrasena((valor) => !valor)}
               aria-label={mostrarContrasena ? "Ocultar contraseña" : "Mostrar contraseña"}
@@ -112,7 +112,7 @@ export function FormularioCuentaExperto() {
             Usa al menos 12 caracteres.
           </small>
           {errors.contrasena && (
-            <span className="font-normal text-brand-navy" role="alert">
+            <span className="font-normal text-red-700" role="alert">
               {errors.contrasena.message}
             </span>
           )}
@@ -132,7 +132,7 @@ export function FormularioCuentaExperto() {
             Acepto el tratamiento de mis datos personales para crear y
             administrar mi cuenta. *
             {errors.acepta_tratamiento_datos && (
-              <span className="block text-brand-navy" role="alert">
+              <span className="block text-red-700" role="alert">
                 {errors.acepta_tratamiento_datos.message}
               </span>
             )}
@@ -146,7 +146,7 @@ export function FormularioCuentaExperto() {
         )}
 
         <button
-          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-navy px-5 font-semibold text-brand-white transition hover:bg-brand-amber hover:text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-amber disabled:cursor-wait disabled:opacity-60"
+          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-navy px-5 font-semibold text-brand-white transition hover:bg-brand-gray-50 hover:text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-amber disabled:cursor-wait disabled:opacity-60"
           type="submit"
           disabled={isSubmitting}
         >

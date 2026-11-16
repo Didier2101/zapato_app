@@ -15,9 +15,9 @@ export function NavegacionCuentaExperto() {
   const ruta = pathname.replace(/^\/expertos\/[0-9a-f-]{36}(?=\/)/i, "/expertos");
 
   return (
-    <nav aria-label="Opciones de la cuenta" className="my-7 flex flex-wrap gap-2 border-b border-slate-200 pb-4">
+    <nav aria-label="Opciones de la cuenta" className="my-7 flex flex-wrap gap-2 border-b border-brand-amber pb-4">
       {enlaces.map(({ href, titulo, icono: Icono }) => (
-        <Link key={href} href={href} aria-current={ruta === href ? "page" : undefined} className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition ${ruta === href ? "bg-blue-700 text-white" : "text-slate-600 hover:bg-white hover:text-blue-700"}`}>
+        <Link key={href} href={href} aria-current={ruta === href ? "page" : undefined} className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition ${ruta === href ? "bg-brand-amber text-brand-white" : "text-brand-navy hover:bg-brand-gray-50 hover:text-brand-amber"}`}>
           <Icono aria-hidden="true" size={18} />
           {titulo}
         </Link>

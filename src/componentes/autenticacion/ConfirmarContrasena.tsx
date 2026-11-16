@@ -38,7 +38,7 @@ export function ConfirmarContrasena({
         </button>
       </span>
       {error && (
-        <span className="font-normal text-brand-navy" id="error-confirmar-contrasena" role="alert">
+        <span className="font-normal text-red-700" id="error-confirmar-contrasena" role="alert">
           {error}
         </span>
       )}

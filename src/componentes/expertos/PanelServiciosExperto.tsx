@@ -11,11 +11,11 @@ import { ErrorApi } from "@/servicios/expertos.service";
 export function PanelServiciosExperto() {
   const cliente = useQueryClient();
   const consulta = useQuery({ queryKey: ["experto", "perfil-servicios"], queryFn: consultarMiPerfilExperto });
-  if (consulta.isPending) return <IndicadorCarga mensaje="Cargando tus servicios..." />;
+  if (consulta.isPending) return <IndicadorCarga variante="experto" mensaje="Cargando tus servicios..." />;
   if (consulta.isError) {
     const estado = consulta.error instanceof ErrorApi ? consulta.error.estadoHttp : undefined;
     return (
-      <section role="alert" className="rounded-xl border border-red-200 bg-red-50 p-5 text-red-800">
+      <section role="alert" className="rounded-xl bg-brand-gray-50 p-5 text-brand-navy">
         <p>{consulta.error instanceof ErrorApi ? consulta.error.message : "No se pudieron cargar tus servicios."}</p>
         {estado === 401 || estado === 404 ? (
           <Link className="mt-4 inline-block font-semibold underline" href={estado === 401 ? "/acceso" : "/expertos/registro"}>

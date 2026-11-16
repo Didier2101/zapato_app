@@ -3,21 +3,21 @@ import { esquemaEstimacionEmpresa } from "@/funcionalidades/comercial/esquemas";
 
 export const esquemaCrearNecesidadEmpresa = z
   .object({
-    titulo: z.string().trim().min(3).max(180),
-    descripcion: z.string().trim().min(20).max(10000),
-    requisitos_obligatorios: z.array(z.string().trim().min(1).max(300)).max(20),
+    titulo: z.string().trim().min(3, "El título debe tener al menos 3 caracteres.").max(180, "El título no puede superar 180 caracteres."),
+    descripcion: z.string().trim().min(20, "La descripción debe tener al menos 20 caracteres.").max(10000, "La descripción no puede superar 10000 caracteres."),
+    requisitos_obligatorios: z.array(z.string().trim().min(1, "Cada requisito debe incluir texto.").max(300, "Cada requisito no puede superar 300 caracteres.")).max(20, "No puedes indicar más de 20 requisitos."),
     certificaciones_requeridas: z
-      .array(z.string().trim().min(1).max(160))
-      .max(20),
-    experiencia_minima: z.number().int().min(0).max(70).optional(),
+      .array(z.string().trim().min(1, "Cada certificación debe incluir texto.").max(160, "Cada certificación no puede superar 160 caracteres."))
+      .max(20, "No puedes indicar más de 20 certificaciones."),
+    experiencia_minima: z.number().int("La experiencia debe ser un número entero.").min(0, "La experiencia no puede ser negativa.").max(70, "La experiencia no puede superar 70 años.").optional(),
     requiere_tarjeta_profesional: z.boolean(),
-    fecha_inicio: z.iso.date(),
+    fecha_inicio: z.iso.date({ error: "Ingresa una fecha válida." }),
     tipo_duracion: z.enum(["horas", "dias"]),
-    cantidad_duracion: z.number().int().min(1).max(720),
-    hora_inicio: z.string().regex(/^\d{2}:\d{2}$/),
-    hora_fin: z.string().regex(/^\d{2}:\d{2}$/).optional(),
-    presupuesto_minimo: z.number().min(0).max(9999999999.99).optional(),
-    presupuesto_maximo: z.number().min(0).max(9999999999.99).optional(),
+    cantidad_duracion: z.number().int("La cantidad debe ser un número entero.").min(1, "La cantidad debe ser al menos 1.").max(720, "La cantidad no puede superar 720."),
+    hora_inicio: z.string().regex(/^\d{2}:\d{2}$/, "Ingresa una hora de inicio válida."),
+    hora_fin: z.string().regex(/^\d{2}:\d{2}$/, "Ingresa una hora de finalización válida.").optional(),
+    presupuesto_minimo: z.number().min(0, "El presupuesto no puede ser negativo.").max(9999999999.99, "El presupuesto supera el máximo permitido.").optional(),
+    presupuesto_maximo: z.number().min(0, "El presupuesto no puede ser negativo.").max(9999999999.99, "El presupuesto supera el máximo permitido.").optional(),
   })
   .superRefine((datos, contexto) => {
     if (

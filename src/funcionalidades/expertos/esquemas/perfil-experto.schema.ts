@@ -77,13 +77,21 @@ export const esquemaDisponibilidadExperto = z
     dias_disponibles: z.array(z.number().int().min(0).max(6)).max(7),
   })
   .refine(
-    ({ dias_disponibles, tarifa_por_hora, tarifa_por_dia }) =>
-      dias_disponibles.length === new Set(dias_disponibles).size &&
-      (dias_disponibles.length === 0 ||
-        tarifa_por_hora !== null ||
-        tarifa_por_dia !== null),
+    ({ dias_disponibles }) =>
+      dias_disponibles.length === new Set(dias_disponibles).size,
     {
-      message: "Indica al menos una tarifa y no repitas días disponibles.",
+      path: ["dias_disponibles"],
+      message: "No repitas días disponibles.",
+    },
+  )
+  .refine(
+    ({ dias_disponibles, tarifa_por_hora, tarifa_por_dia }) =>
+      dias_disponibles.length === 0 ||
+      tarifa_por_hora !== null ||
+      tarifa_por_dia !== null,
+    {
+      path: ["tarifa_por_hora"],
+      message: "Indica al menos una tarifa para los días disponibles.",
     },
   );
 

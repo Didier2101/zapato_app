@@ -2,13 +2,15 @@
 
 import { Pencil, Plus, RefreshCw, Save, Send, Trash2, Upload, Undo2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import type { FormEvent } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { useCriterioActivoSwal } from "@/componentes/notificaciones/CriterioActivoSwal";
 import { criterioActivoToast as toast } from "@/componentes/notificaciones/CriterioActivoToast";
 import type {
   CursoAdmin,
   CursoDatos,
 } from "@/funcionalidades/admin/esquemas/cursos.schema";
+import { esquemaCursoDatos, esquemaPublicarCurso } from "@/funcionalidades/admin/esquemas/cursos.schema";
 import {
   despublicarCursoAdmin,
   guardarCursoAdmin,
@@ -35,10 +37,49 @@ export function GestorCursos() {
   const confirmar = useCriterioActivoSwal();
   const [cursos, setCursos] = useState<CursoAdmin[]>([]);
   const [cursoId, setCursoId] = useState<string | undefined>();
-  const [borrador, setBorrador] = useState<CursoDatos>(cursoVacio);
   const [cargando, setCargando] = useState(true);
   const [procesando, setProcesando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const {
+    control,
+    register,
+    getValues,
+    reset,
+    setValue,
+    setError: setErrorCampo,
+    trigger,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<CursoDatos>({
+    resolver: zodResolver(esquemaCursoDatos),
+    defaultValues: cursoVacio,
+    mode: "onSubmit",
+  });
+  const {
+    fields: camposLecciones,
+    append: agregarLeccion,
+    remove: quitarLeccion,
+  } = useFieldArray({ control, name: "lecciones" });
+  const {
+    fields: camposPreguntas,
+    append: agregarPregunta,
+    remove: quitarPregunta,
+  } = useFieldArray({ control, name: "preguntas" });
+  const borradorObservado = useWatch({ control, defaultValue: cursoVacio });
+  const borrador: CursoDatos = {
+    titulo: borradorObservado.titulo ?? "",
+    descripcion: borradorObservado.descripcion ?? "",
+    lecciones: (borradorObservado.lecciones ?? []).map((leccion) => ({
+      titulo: leccion?.titulo ?? "",
+      contenido: leccion?.contenido ?? "",
+      video_url: leccion?.video_url ?? null,
+    })),
+    preguntas: (borradorObservado.preguntas ?? []).map((pregunta) => ({
+      pregunta: pregunta?.pregunta ?? "",
+      opciones: pregunta?.opciones ?? [],
+      respuesta_correcta: pregunta?.respuesta_correcta ?? 0,
+    })),
+  };
 
   const cargarCursos = useCallback(async () => {
     setCargando(true);
@@ -72,12 +113,39 @@ export function GestorCursos() {
 
   function nuevoCurso() {
     setCursoId(undefined);
-    setBorrador({ ...cursoVacio });
+    reset(cursoVacio);
+  }
+
+  function cambiarLeccion(
+    indice: number,
+    campo: "titulo" | "contenido" | "video_url",
+    valor: string,
+  ) {
+    if (campo === "video_url") {
+      setValue(`lecciones.${indice}.video_url`, valor || null, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+      return;
+    }
+    setValue(`lecciones.${indice}.${campo}`, valor, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+  }
+
+  function cambiarOpcion(indice: number, indiceOpcion: number, valor: string) {
+    const opciones = getValues(`preguntas.${indice}.opciones`);
+    setValue(
+      `preguntas.${indice}.opciones`,
+      opciones.map((actual, i) => i === indiceOpcion ? valor : actual),
+      { shouldDirty: true, shouldValidate: true },
+    );
   }
 
   function editarCurso(curso: CursoAdmin) {
     setCursoId(curso.id);
-    setBorrador({
+    reset({
       titulo: curso.titulo,
       descripcion: curso.descripcion,
       lecciones: curso.lecciones.map((leccion) => ({ ...leccion })),
@@ -88,8 +156,7 @@ export function GestorCursos() {
     });
   }
 
-  async function guardar(evento: FormEvent<HTMLFormElement>) {
-    evento.preventDefault();
+  async function guardar(datos: CursoDatos) {
     if (cursoId && !(await confirmar({
       titulo: "Guardar cambios del curso",
       mensaje: "Si cambias el contenido, se reiniciarán los avances guardados de este curso. ¿Continuar?",
@@ -97,7 +164,7 @@ export function GestorCursos() {
     }))) return;
     setProcesando(true);
     try {
-      const curso = await guardarCursoAdmin(borrador, cursoId);
+      const curso = await guardarCursoAdmin(datos, cursoId);
       setCursoId(curso.id);
       await cargarCursos();
       toast.success("Borrador guardado.");
@@ -109,6 +176,22 @@ export function GestorCursos() {
   }
 
   async function publicar() {
+    const datos = getValues();
+    const datosValidos = esquemaCursoDatos.safeParse(datos);
+    if (!datosValidos.success) {
+      await trigger();
+      return;
+    }
+    const publicacionValida = esquemaPublicarCurso.safeParse(datosValidos.data);
+    if (!publicacionValida.success) {
+      for (const incidencia of publicacionValida.error.issues) {
+        const campo = incidencia.path[0];
+        if (campo === "lecciones" || campo === "preguntas") {
+          setErrorCampo(campo, { type: "manual", message: incidencia.message });
+        }
+      }
+      return;
+    }
     if (cursoId && !(await confirmar({
       titulo: "Publicar curso",
       mensaje: "Si cambiaste el contenido, se reiniciarán los avances guardados de este curso. ¿Continuar?",
@@ -116,7 +199,7 @@ export function GestorCursos() {
     }))) return;
     setProcesando(true);
     try {
-      const guardado = await guardarCursoAdmin(borrador, cursoId);
+      const guardado = await guardarCursoAdmin(publicacionValida.data, cursoId);
       await publicarCursoAdmin(guardado.id);
       nuevoCurso();
       await cargarCursos();
@@ -281,7 +364,7 @@ export function GestorCursos() {
           ))}
         </section>
 
-        <form className="grid gap-5 rounded-xl border border-slate-200 bg-white p-5 sm:p-6" onSubmit={(evento) => void guardar(evento)}>
+        <form className="grid gap-5 rounded-xl border border-slate-200 bg-white p-5 sm:p-6" noValidate onSubmit={handleSubmit(guardar)}>
           <div>
             <h2 className="text-lg font-semibold text-slate-950">
               {cursoId ? "Editar curso" : "Nuevo curso"}
@@ -307,9 +390,10 @@ export function GestorCursos() {
               minLength={3}
               maxLength={160}
               disabled={bloqueado}
-              value={borrador.titulo}
-              onChange={(evento) => setBorrador({ ...borrador, titulo: evento.target.value })}
+              aria-invalid={Boolean(errors.titulo)}
+              {...register("titulo")}
             />
+            {errors.titulo && <span className="text-sm font-normal text-red-700" role="alert">{errors.titulo.message}</span>}
           </label>
           <label className="grid gap-2 text-sm font-semibold text-slate-700">
             Descripción
@@ -320,9 +404,10 @@ export function GestorCursos() {
               maxLength={2000}
               disabled={bloqueado}
               rows={3}
-              value={borrador.descripcion}
-              onChange={(evento) => setBorrador({ ...borrador, descripcion: evento.target.value })}
+              aria-invalid={Boolean(errors.descripcion)}
+              {...register("descripcion")}
             />
+            {errors.descripcion && <span className="text-sm font-normal text-red-700" role="alert">{errors.descripcion.message}</span>}
           </label>
 
           <section className="grid gap-3 border-t border-slate-100 pt-4">
@@ -331,14 +416,14 @@ export function GestorCursos() {
               <button
                 className="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 underline"
                 type="button"
-                disabled={bloqueado}
-                onClick={() => setBorrador({ ...borrador, lecciones: [...borrador.lecciones, { titulo: "", contenido: "" }] })}
+                disabled={bloqueado || camposLecciones.length >= 30}
+                onClick={() => agregarLeccion({ titulo: "", contenido: "" })}
               >
                 <Plus aria-hidden="true" size={17} /><span className="max-lg:sr-only">Agregar lección</span>
               </button>
             </div>
             {borrador.lecciones.map((leccion, indice) => (
-              <fieldset className="grid gap-2 rounded-lg border border-slate-200 p-3" key={indice}>
+              <fieldset className="grid gap-2 rounded-lg border border-slate-200 p-3" key={camposLecciones[indice]?.id}>
                 <legend className="px-1 text-xs font-semibold text-slate-500">Lección {indice + 1}</legend>
                 <input
                   className="min-h-10 rounded-md border border-slate-300 px-3 text-sm"
@@ -347,12 +432,10 @@ export function GestorCursos() {
                   minLength={2}
                   maxLength={160}
                   disabled={bloqueado}
-                  value={leccion.titulo}
-                  onChange={(evento) => setBorrador({
-                    ...borrador,
-                    lecciones: borrador.lecciones.map((actual, i) => i === indice ? { ...actual, titulo: evento.target.value } : actual),
-                  })}
+                  aria-invalid={Boolean(errors.lecciones?.[indice]?.titulo)}
+                  {...register(`lecciones.${indice}.titulo`)}
                 />
+                {errors.lecciones?.[indice]?.titulo && <span className="text-sm text-red-700" role="alert">{errors.lecciones[indice]?.titulo?.message}</span>}
                 <textarea
                   className="rounded-md border border-slate-300 px-3 py-2 text-sm"
                   placeholder="Contenido de la lección"
@@ -361,12 +444,10 @@ export function GestorCursos() {
                   maxLength={10000}
                   rows={4}
                   disabled={bloqueado}
-                  value={leccion.contenido}
-                  onChange={(evento) => setBorrador({
-                    ...borrador,
-                    lecciones: borrador.lecciones.map((actual, i) => i === indice ? { ...actual, contenido: evento.target.value } : actual),
-                  })}
+                  aria-invalid={Boolean(errors.lecciones?.[indice]?.contenido)}
+                  {...register(`lecciones.${indice}.contenido`)}
                 />
+                {errors.lecciones?.[indice]?.contenido && <span className="text-sm text-red-700" role="alert">{errors.lecciones[indice]?.contenido?.message}</span>}
                 <label className="grid gap-1 text-xs font-semibold text-slate-700">
                   Enlace de YouTube (opcional)
                   <input
@@ -376,11 +457,10 @@ export function GestorCursos() {
                     placeholder="https://www.youtube.com/watch?v=..."
                     disabled={bloqueado}
                     value={leccion.video_url ?? ""}
-                    onChange={(evento) => setBorrador({
-                      ...borrador,
-                      lecciones: borrador.lecciones.map((actual, i) => i === indice ? { ...actual, video_url: evento.target.value || null } : actual),
-                    })}
+                    aria-invalid={Boolean(errors.lecciones?.[indice]?.video_url)}
+                    onChange={(evento) => cambiarLeccion(indice, "video_url", evento.target.value)}
                   />
+                  {errors.lecciones?.[indice]?.video_url && <span className="text-sm font-normal text-red-700" role="alert">{errors.lecciones[indice]?.video_url?.message}</span>}
                 </label>
                 {leccion.video_url && urlVideoYoutube(leccion.video_url) && (
                   <div className="aspect-video overflow-hidden rounded-lg bg-slate-900">
@@ -395,12 +475,13 @@ export function GestorCursos() {
                   className="inline-flex items-center gap-2 justify-self-start text-xs font-semibold text-red-700 underline"
                   type="button"
                   disabled={bloqueado}
-                  onClick={() => setBorrador({ ...borrador, lecciones: borrador.lecciones.filter((_, i) => i !== indice) })}
+                  onClick={() => quitarLeccion(indice)}
                 >
                   <Trash2 aria-hidden="true" size={16} /><span className="max-lg:sr-only">Quitar lección</span>
                 </button>
               </fieldset>
             ))}
+            {errors.lecciones?.root?.message && <p className="text-sm text-red-700" role="alert">{errors.lecciones.root.message}</p>}
           </section>
 
           <section className="grid gap-3 border-t border-slate-100 pt-4">
@@ -410,17 +491,14 @@ export function GestorCursos() {
                 className="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 underline"
                 type="button"
                 disabled={bloqueado || borrador.preguntas.length >= 50}
-                onClick={() => setBorrador({
-                  ...borrador,
-                  preguntas: [...borrador.preguntas, { pregunta: "", opciones: ["", ""], respuesta_correcta: 0 }],
-                })}
+                onClick={() => agregarPregunta({ pregunta: "", opciones: ["", ""], respuesta_correcta: 0 })}
               >
                 <Plus aria-hidden="true" size={17} /><span className="max-lg:sr-only">Agregar pregunta</span>
               </button>
             </div>
             <p className="text-xs text-slate-500">Agrega al menos 3 preguntas. Cada respuesta correcta vale lo mismo.</p>
             {borrador.preguntas.map((pregunta, indice) => (
-              <fieldset className="grid gap-2 rounded-lg border border-slate-200 p-3" key={indice}>
+              <fieldset className="grid gap-2 rounded-lg border border-slate-200 p-3" key={camposPreguntas[indice]?.id}>
                 <legend className="px-1 text-xs font-semibold text-slate-500">Pregunta {indice + 1}</legend>
                 <textarea
                   className="rounded-md border border-slate-300 px-3 py-2 text-sm"
@@ -430,12 +508,10 @@ export function GestorCursos() {
                   maxLength={500}
                   rows={2}
                   disabled={bloqueado}
-                  value={pregunta.pregunta}
-                  onChange={(evento) => setBorrador({
-                    ...borrador,
-                    preguntas: borrador.preguntas.map((actual, i) => i === indice ? { ...actual, pregunta: evento.target.value } : actual),
-                  })}
+                  aria-invalid={Boolean(errors.preguntas?.[indice]?.pregunta)}
+                  {...register(`preguntas.${indice}.pregunta`)}
                 />
+                {errors.preguntas?.[indice]?.pregunta && <span className="text-sm text-red-700" role="alert">{errors.preguntas[indice]?.pregunta?.message}</span>}
                 {pregunta.opciones.map((opcion, indiceOpcion) => (
                   <label className="flex items-center gap-2 text-xs text-slate-700" key={indiceOpcion}>
                     <input
@@ -443,10 +519,7 @@ export function GestorCursos() {
                       name={`correcta-${indice}`}
                       checked={pregunta.respuesta_correcta === indiceOpcion}
                       disabled={bloqueado}
-                      onChange={() => setBorrador({
-                        ...borrador,
-                        preguntas: borrador.preguntas.map((actual, i) => i === indice ? { ...actual, respuesta_correcta: indiceOpcion } : actual),
-                      })}
+                      onChange={() => setValue(`preguntas.${indice}.respuesta_correcta`, indiceOpcion, { shouldDirty: true, shouldValidate: true })}
                     />
                     <input
                       className="min-h-9 min-w-0 flex-1 rounded-md border border-slate-300 px-2 text-sm"
@@ -455,14 +528,10 @@ export function GestorCursos() {
                       maxLength={500}
                       disabled={bloqueado}
                       value={opcion}
-                      onChange={(evento) => setBorrador({
-                        ...borrador,
-                        preguntas: borrador.preguntas.map((actual, i) => i === indice ? {
-                          ...actual,
-                          opciones: actual.opciones.map((actualOpcion, j) => j === indiceOpcion ? evento.target.value : actualOpcion),
-                        } : actual),
-                      })}
+                      aria-invalid={Boolean(errors.preguntas?.[indice]?.opciones?.[indiceOpcion])}
+                      onChange={(evento) => cambiarOpcion(indice, indiceOpcion, evento.target.value)}
                     />
+                    {errors.preguntas?.[indice]?.opciones?.[indiceOpcion] && <span className="text-sm text-red-700" role="alert">{errors.preguntas[indice]?.opciones?.[indiceOpcion]?.message}</span>}
                   </label>
                 ))}
                 <div className="flex gap-3">
@@ -470,10 +539,7 @@ export function GestorCursos() {
                     className="inline-flex items-center gap-2 text-xs font-semibold text-blue-700 underline"
                     type="button"
                     disabled={bloqueado || pregunta.opciones.length >= 5}
-                    onClick={() => setBorrador({
-                      ...borrador,
-                      preguntas: borrador.preguntas.map((actual, i) => i === indice ? { ...actual, opciones: [...actual.opciones, ""] } : actual),
-                    })}
+                    onClick={() => setValue(`preguntas.${indice}.opciones`, [...pregunta.opciones, ""], { shouldDirty: true, shouldValidate: true })}
                   >
                     <Plus aria-hidden="true" size={16} /><span className="max-lg:sr-only">Agregar opción</span>
                   </button>
@@ -481,13 +547,14 @@ export function GestorCursos() {
                     className="inline-flex items-center gap-2 text-xs font-semibold text-red-700 underline"
                     type="button"
                     disabled={bloqueado}
-                    onClick={() => setBorrador({ ...borrador, preguntas: borrador.preguntas.filter((_, i) => i !== indice) })}
+                    onClick={() => quitarPregunta(indice)}
                   >
                     <Trash2 aria-hidden="true" size={16} /><span className="max-lg:sr-only">Quitar pregunta</span>
                   </button>
                 </div>
               </fieldset>
             ))}
+            {errors.preguntas?.root?.message && <p className="text-sm text-red-700" role="alert">{errors.preguntas.root.message}</p>}
           </section>
 
           <div className="flex flex-wrap gap-3 border-t border-slate-100 pt-4">
@@ -517,4 +584,3 @@ export function GestorCursos() {
     </main>
   );
 }
-

@@ -12,9 +12,9 @@ const enlaces = [
 export function NavegacionServiciosExperto() {
   const pathname = usePathname().replace(/^\/expertos\/[0-9a-f-]{36}(?=\/)/i, "/expertos");
   return (
-    <nav aria-label="Secciones de servicios y agenda" className="my-7 flex flex-wrap gap-2 border-b border-slate-200 pb-4">
+    <nav aria-label="Secciones de servicios y agenda" className="my-7 flex flex-wrap gap-2 border-b border-brand-amber pb-4">
       {enlaces.map(({ href, etiqueta, icono: Icono }) => (
-        <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition ${pathname === href ? "bg-blue-700 text-white" : "text-slate-600 hover:bg-white hover:text-blue-700"}`}>
+        <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition ${pathname === href ? "bg-brand-amber text-brand-white" : "text-brand-navy hover:bg-brand-gray-50 hover:text-brand-amber"}`}>
           <Icono aria-hidden="true" size={18} />{etiqueta}
         </Link>
       ))}

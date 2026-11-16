@@ -53,7 +53,7 @@ function DialogoConfirmacion({
     <dialog
       aria-describedby="criterio-activo-swal-mensaje"
       aria-labelledby="criterio-activo-swal-titulo"
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-brand-navy bg-brand-white p-0 text-brand-navy backdrop:bg-brand-navy"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-brand-gray-50 p-0 text-brand-navy shadow-2xl backdrop:bg-transparent"
       onCancel={(evento) => {
         evento.preventDefault();
         terminar(false);
@@ -67,12 +67,12 @@ function DialogoConfirmacion({
         className="p-6 sm:p-8"
       >
         <div className="flex items-start justify-between gap-4">
-          <span className="grid h-12 w-12 place-items-center rounded-xl border border-brand-amber text-brand-amber">
+          <span className="grid h-12 w-12 place-items-center rounded-xl bg-brand-amber text-brand-navy">
             <AlertTriangle aria-hidden="true" size={22} />
           </span>
           <button
             aria-label="Cerrar confirmación"
-            className="rounded-lg p-2 text-brand-navy hover:bg-brand-amber hover:text-brand-white focus-visible:outline-2 focus-visible:outline-brand-amber"
+            className="rounded-md p-2 text-brand-navy transition hover:bg-brand-white focus-visible:outline-2 focus-visible:outline-brand-amber"
             onClick={() => terminar(false)}
             type="button"
           >
@@ -87,21 +87,21 @@ function DialogoConfirmacion({
         </p>
         <div className="mt-7 flex justify-end gap-3">
           <button
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-brand-navy px-4 text-sm font-semibold text-brand-navy hover:bg-brand-amber hover:text-brand-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-amber"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-brand-white px-4 text-sm font-semibold text-brand-navy transition hover:bg-brand-navy hover:text-brand-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-amber"
             onClick={() => terminar(false)}
             ref={cancelar}
             type="button"
           >
             <X aria-hidden="true" size={17} />
-            <span className="max-lg:sr-only">{solicitud.opciones.cancelar ?? "Cancelar"}</span>
+            <span>{solicitud.opciones.cancelar ?? "Cancelar"}</span>
           </button>
           <button
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand-amber px-4 text-sm font-semibold text-brand-white hover:bg-brand-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-amber"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-brand-navy px-4 text-sm font-semibold text-brand-white transition hover:bg-brand-amber hover:text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-amber"
             onClick={() => terminar(true)}
             type="button"
           >
             <Check aria-hidden="true" size={17} />
-            <span className="max-lg:sr-only">{solicitud.opciones.confirmar ?? "Continuar"}</span>
+            <span>{solicitud.opciones.confirmar ?? "Continuar"}</span>
           </button>
         </div>
       </motion.div>

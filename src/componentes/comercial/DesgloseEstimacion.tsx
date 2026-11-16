@@ -1,8 +1,11 @@
 import { dineroCOP, type EstimacionEmpresa, type EstimacionExperto } from "@/funcionalidades/comercial/esquemas";
 import { mostrarNumero } from "@/funcionalidades/comercial/formato-numero";
 
-function Fila({ titulo, valor, destacado = false }: { titulo: string; valor: number; destacado?: boolean }) {
-  return <div className={`flex justify-between gap-4 ${destacado ? "border-t border-blue-200 pt-2 font-bold text-slate-950" : ""}`}>
+function Fila({ titulo, valor, destacado = false, variante }: { titulo: string; valor: number; destacado?: boolean; variante?: "experto" }) {
+  const estiloDestacado = variante === "experto"
+    ? "border-t border-brand-amber pt-2 font-bold text-brand-navy"
+    : "border-t border-blue-200 pt-2 font-bold text-slate-950";
+  return <div className={`flex justify-between gap-4 ${destacado ? estiloDestacado : ""}`}>
     <dt>{titulo}</dt><dd className="shrink-0">{dineroCOP(valor)}</dd>
   </div>;
 }
@@ -23,16 +26,16 @@ export function DesgloseEmpresa({ estimacion }: { estimacion: EstimacionEmpresa 
 }
 
 export function DesgloseExperto({ estimacion }: { estimacion: EstimacionExperto | null }) {
-  return <section className="mt-5 rounded-lg border border-emerald-100 bg-emerald-50 p-4">
-    <h4 className="text-sm font-bold text-emerald-900">Estimación para el experto</h4>
-    {!estimacion ? <p className="mt-2 text-sm text-slate-700">No tienes una tarifa disponible para la duración solicitada.</p> :
-      <dl className="mt-3 grid gap-2 text-sm text-slate-700">
-        <Fila titulo="Valor base del servicio" valor={estimacion.base} />
-        <Fila titulo={`Comisión de plataforma (${mostrarNumero(estimacion.porcentaje_experto)}%)`} valor={-estimacion.comision} />
-        <Fila titulo={`IVA estimado sobre la comisión (${mostrarNumero(estimacion.porcentaje_iva)}%)`} valor={-estimacion.iva_comision} />
-        <Fila titulo="Neto estimado a recibir" valor={estimacion.neto} destacado />
+  return <section className="mt-5 rounded-lg border border-transparent bg-brand-gray-50 p-4 text-brand-navy">
+    <h4 className="text-sm font-bold text-brand-amber">Estimación para el experto</h4>
+    {!estimacion ? <p className="mt-2 text-sm">No tienes una tarifa disponible para la duración solicitada.</p> :
+      <dl className="mt-3 grid gap-2 text-sm">
+        <Fila variante="experto" titulo="Valor base del servicio" valor={estimacion.base} />
+        <Fila variante="experto" titulo={`Comisión de plataforma (${mostrarNumero(estimacion.porcentaje_experto)}%)`} valor={-estimacion.comision} />
+        <Fila variante="experto" titulo={`IVA estimado sobre la comisión (${mostrarNumero(estimacion.porcentaje_iva)}%)`} valor={-estimacion.iva_comision} />
+        <Fila variante="experto" titulo="Neto estimado a recibir" valor={estimacion.neto} destacado />
       </dl>}
-    <p className="mt-3 text-xs text-slate-600">Estimación sujeta a confirmación y validación tributaria; no es un pago ni una factura.</p>
+    <p className="mt-3 text-xs">Estimación sujeta a confirmación y validación tributaria; no es un pago ni una factura.</p>
   </section>;
 }
 

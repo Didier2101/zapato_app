@@ -50,17 +50,17 @@ function suscribir(notificar: () => void) {
 const estilos = {
   success: {
     icono: CheckCircle2,
-    fondo: "border border-brand-amber text-brand-amber",
+    fondo: "bg-brand-amber text-brand-navy",
     titulo: "Operación exitosa",
   },
   error: {
     icono: CircleAlert,
-    fondo: "border border-brand-navy bg-brand-navy text-brand-white",
+    fondo: "bg-brand-navy text-brand-white",
     titulo: "No se pudo completar",
   },
   info: {
     icono: Info,
-    fondo: "border border-brand-amber text-brand-amber",
+    fondo: "bg-brand-white text-brand-navy",
     titulo: "Información",
   },
 } as const;
@@ -84,7 +84,7 @@ export function CriterioActivoToast() {
         const Icono = estilo.icono;
         return (
           <motion.div
-            className="pointer-events-auto flex w-full items-start gap-3 rounded-xl border border-brand-navy bg-brand-white p-4"
+            className="pointer-events-auto flex w-full items-start gap-3 rounded-xl bg-brand-gray-50 p-4"
             key={item.id}
             role={item.tipo === "error" ? "alert" : "status"}
             initial={reducirMovimiento ? false : { opacity: 0, y: -12, scale: 0.98 }}
@@ -101,7 +101,7 @@ export function CriterioActivoToast() {
             </div>
             <button
               aria-label="Cerrar notificación"
-              className="rounded-md p-1 text-brand-navy transition hover:bg-brand-amber hover:text-brand-white focus-visible:outline-2 focus-visible:outline-brand-amber"
+              className="rounded-md p-1 text-brand-navy transition hover:bg-brand-white focus-visible:outline-2 focus-visible:outline-brand-amber"
               onClick={() => cerrar(item.id)}
               type="button"
             >

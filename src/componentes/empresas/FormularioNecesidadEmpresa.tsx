@@ -2,8 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useMemo, useState } from "react";
 import { Save } from "lucide-react";
+import { z } from "zod";
+import { Controller, useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { EntradaDecimal } from "@/componentes/comercial/EntradaDecimal";
 import { formatoEntradaInicial, leerNumeroColombiano } from "@/funcionalidades/comercial/formato-numero";
 import {
@@ -69,6 +72,54 @@ function numeroOpcional(valor: string): number | undefined {
   return valor.trim() ? Number(valor) : undefined;
 }
 
+function crearEsquemaFormulario(editando: boolean, fechaActual: string) {
+  return z.object({
+    titulo: z.string().trim().min(3, "Escribe un título de al menos 3 caracteres.").max(180),
+    descripcion: z.string().trim().min(20, "Describe el problema en al menos 20 caracteres.").max(10000),
+    requisitos_obligatorios: z.string().transform(listaDesdeTexto),
+    certificaciones_requeridas: z.string().transform(listaDesdeTexto),
+    experiencia_minima: z.string(),
+    requiere_tarjeta_profesional: z.boolean(),
+    fecha_inicio: z.string(),
+    tipo_duracion: z.enum(["horas", "dias"]),
+    cantidad_duracion: z.string().transform(Number),
+    hora_inicio: z.string(),
+    hora_fin: z.string(),
+    presupuesto_minimo: z.string(),
+    presupuesto_maximo: z.string(),
+  }).transform((datos) => ({
+    titulo: datos.titulo,
+    descripcion: datos.descripcion,
+    requisitos_obligatorios: datos.requisitos_obligatorios,
+    certificaciones_requeridas: datos.certificaciones_requeridas,
+    ...(numeroOpcional(datos.experiencia_minima) !== undefined
+      ? { experiencia_minima: numeroOpcional(datos.experiencia_minima) }
+      : {}),
+    requiere_tarjeta_profesional: datos.requiere_tarjeta_profesional,
+    fecha_inicio: datos.fecha_inicio,
+    tipo_duracion: datos.tipo_duracion,
+    cantidad_duracion: Number(datos.cantidad_duracion),
+    hora_inicio: datos.hora_inicio,
+    ...(datos.tipo_duracion === "dias" && datos.hora_fin
+      ? { hora_fin: datos.hora_fin }
+      : {}),
+    ...(datos.presupuesto_minimo.trim()
+      ? { presupuesto_minimo: leerNumeroColombiano(datos.presupuesto_minimo) }
+      : {}),
+    ...(datos.presupuesto_maximo.trim()
+      ? { presupuesto_maximo: leerNumeroColombiano(datos.presupuesto_maximo) }
+      : {}),
+  })).pipe(esquemaCrearNecesidadEmpresa).superRefine((datos, contexto) => {
+    if (!editando && datos.fecha_inicio < fechaActual) {
+      contexto.addIssue({
+        code: "custom",
+        message: "La fecha de inicio no puede ser anterior a hoy.",
+        path: ["fecha_inicio"],
+      });
+    }
+  });
+}
+
 function mensajeError(error: unknown): string {
   return error instanceof ErrorApi
     ? error.message
@@ -83,62 +134,40 @@ export function FormularioNecesidadEmpresa({
   onGuardada?: (necesidad: NecesidadEmpresa) => void;
 }) {
   const router = useRouter();
-  const [datos, setDatos] = useState(() => valoresIniciales(necesidad));
-  const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fechaActual] = useState(() => {
     const ahora = new Date();
     return `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, "0")}-${String(ahora.getDate()).padStart(2, "0")}`;
   });
   const editando = necesidad !== undefined;
+  const esquemaFormulario = useMemo(
+    () => crearEsquemaFormulario(editando, fechaActual),
+    [editando, fechaActual],
+  );
+  const {
+    register,
+    control,
+    handleSubmit,
+    setValue,
+    formState: { errors, isSubmitting },
+  } = useForm<
+    z.input<typeof esquemaFormulario>,
+    unknown,
+    CrearNecesidadEmpresa
+  >({
+    resolver: zodResolver(esquemaFormulario),
+    defaultValues: valoresIniciales(necesidad),
+  });
+  const tipoDuracion = useWatch({ control, name: "tipo_duracion" });
+  const fechaInicio = useWatch({ control, name: "fecha_inicio" });
   const fechaMinima =
-    editando && datos.fecha_inicio && datos.fecha_inicio < fechaActual
-      ? datos.fecha_inicio
+    editando && fechaInicio && fechaInicio < fechaActual
+      ? fechaInicio
       : fechaActual;
 
-  function cambiar<K extends keyof ValoresFormulario>(
-    campo: K,
-    valor: ValoresFormulario[K],
-  ) {
-    setDatos((actuales) => ({ ...actuales, [campo]: valor }));
-  }
-
-  async function guardar(evento: FormEvent<HTMLFormElement>) {
-    evento.preventDefault();
+  async function guardar(datosValidados: CrearNecesidadEmpresa) {
     setError(null);
-    const entrada = {
-      titulo: datos.titulo,
-      descripcion: datos.descripcion,
-      requisitos_obligatorios: listaDesdeTexto(
-        datos.requisitos_obligatorios,
-      ),
-      certificaciones_requeridas: listaDesdeTexto(
-        datos.certificaciones_requeridas,
-      ),
-      experiencia_minima: numeroOpcional(datos.experiencia_minima),
-      requiere_tarjeta_profesional: datos.requiere_tarjeta_profesional,
-      fecha_inicio: datos.fecha_inicio,
-      tipo_duracion: datos.tipo_duracion,
-      cantidad_duracion: Number(datos.cantidad_duracion),
-      hora_inicio: datos.hora_inicio,
-      ...(datos.tipo_duracion === "dias"
-        ? { hora_fin: datos.hora_fin }
-        : {}),
-      presupuesto_minimo: datos.presupuesto_minimo ? leerNumeroColombiano(datos.presupuesto_minimo) : undefined,
-      presupuesto_maximo: datos.presupuesto_maximo ? leerNumeroColombiano(datos.presupuesto_maximo) : undefined,
-    };
-    const validacion = esquemaCrearNecesidadEmpresa.safeParse(entrada);
-    if (!validacion.success) {
-      setError(
-        validacion.error.issues[0]?.message ??
-          "Revisa los datos ingresados.",
-      );
-      return;
-    }
-
-    setGuardando(true);
     try {
-      const datosValidados: CrearNecesidadEmpresa = validacion.data;
       const guardada = editando
         ? await actualizarNecesidadEmpresa(necesidad.id, datosValidados)
         : await publicarNecesidadEmpresa(datosValidados);
@@ -149,8 +178,6 @@ export function FormularioNecesidadEmpresa({
       }
     } catch (fallo: unknown) {
       setError(mensajeError(fallo));
-    } finally {
-      setGuardando(false);
     }
   }
 
@@ -191,7 +218,8 @@ export function FormularioNecesidadEmpresa({
 
       <form
         className="mt-8 grid gap-5 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8"
-        onSubmit={(evento) => void guardar(evento)}
+        noValidate
+        onSubmit={handleSubmit(guardar)}
       >
         <label className="grid gap-2 text-sm font-semibold text-slate-700">
           Título *
@@ -199,10 +227,10 @@ export function FormularioNecesidadEmpresa({
             className={claseEntrada}
             maxLength={180}
             minLength={3}
-            onChange={(evento) => cambiar("titulo", evento.target.value)}
-            required
-            value={datos.titulo}
+            aria-invalid={Boolean(errors.titulo)}
+            {...register("titulo")}
           />
+          {errors.titulo && <span className="text-sm font-normal text-red-700" role="alert">{errors.titulo.message}</span>}
         </label>
 
         <label className="grid gap-2 text-sm font-semibold text-slate-700">
@@ -211,10 +239,10 @@ export function FormularioNecesidadEmpresa({
             className={`${claseEntrada} min-h-32 py-3`}
             maxLength={10000}
             minLength={20}
-            onChange={(evento) => cambiar("descripcion", evento.target.value)}
-            required
-            value={datos.descripcion}
+            aria-invalid={Boolean(errors.descripcion)}
+            {...register("descripcion")}
           />
+          {errors.descripcion && <span className="text-sm font-normal text-red-700" role="alert">{errors.descripcion.message}</span>}
         </label>
 
         <div className="grid gap-5 rounded-xl border border-blue-100 bg-blue-50/50 p-4 sm:grid-cols-2">
@@ -223,65 +251,61 @@ export function FormularioNecesidadEmpresa({
             <input
               className={claseEntrada}
               min={fechaMinima}
-              onChange={(evento) => cambiar("fecha_inicio", evento.target.value)}
-              required
+              aria-invalid={Boolean(errors.fecha_inicio)}
+              {...register("fecha_inicio")}
               type="date"
-              value={datos.fecha_inicio}
             />
+            {errors.fecha_inicio && <span className="text-sm font-normal text-red-700" role="alert">{errors.fecha_inicio.message}</span>}
           </label>
           <label className="grid gap-2 text-sm font-semibold text-slate-700">
             Duración *
             <select
               className={claseEntrada}
-              onChange={(evento) => {
-                const tipo = evento.target.value === "dias" ? "dias" : "horas";
-                setDatos((actuales) => ({
-                  ...actuales,
-                  tipo_duracion: tipo,
-                  cantidad_duracion: "1",
-                  hora_fin: "",
-                }));
-              }}
-              value={datos.tipo_duracion}
+              aria-invalid={Boolean(errors.tipo_duracion)}
+              {...register("tipo_duracion", {
+                onChange: () => {
+                  setValue("cantidad_duracion", "1", { shouldValidate: true });
+                  setValue("hora_fin", "", { shouldValidate: true });
+                },
+              })}
             >
               <option value="horas">Horas en una fecha</option>
               <option value="dias">Días consecutivos</option>
             </select>
+            {errors.tipo_duracion && <span className="text-sm font-normal text-red-700" role="alert">{errors.tipo_duracion.message}</span>}
           </label>
           <label className="grid gap-2 text-sm font-semibold text-slate-700">
-            Cantidad de {datos.tipo_duracion === "horas" ? "horas" : "días"} *
+            Cantidad de {tipoDuracion === "horas" ? "horas" : "días"} *
             <input
               className={claseEntrada}
-              max={datos.tipo_duracion === "horas" ? 24 : 90}
+              max={tipoDuracion === "horas" ? 24 : 720}
               min={1}
-              onChange={(evento) =>
-                cambiar("cantidad_duracion", evento.target.value)
-              }
-              required
+              aria-invalid={Boolean(errors.cantidad_duracion)}
               type="number"
-              value={datos.cantidad_duracion}
+              {...register("cantidad_duracion")}
             />
+            {errors.cantidad_duracion && <span className="text-sm font-normal text-red-700" role="alert">{errors.cantidad_duracion.message}</span>}
           </label>
           <label className="grid gap-2 text-sm font-semibold text-slate-700">
             Hora de inicio *
             <input
               className={claseEntrada}
-              onChange={(evento) => cambiar("hora_inicio", evento.target.value)}
-              required
+              aria-invalid={Boolean(errors.hora_inicio)}
+              {...register("hora_inicio")}
               type="time"
-              value={datos.hora_inicio}
             />
+            {errors.hora_inicio && <span className="text-sm font-normal text-red-700" role="alert">{errors.hora_inicio.message}</span>}
           </label>
-          {datos.tipo_duracion === "dias" && (
+          {tipoDuracion === "dias" && (
             <label className="grid gap-2 text-sm font-semibold text-slate-700 sm:col-span-2">
               Hora de finalización diaria *
               <input
                 className={claseEntrada}
-                onChange={(evento) => cambiar("hora_fin", evento.target.value)}
-                required
+                aria-invalid={Boolean(errors.hora_fin)}
+                {...register("hora_fin")}
                 type="time"
-                value={datos.hora_fin}
               />
+              {errors.hora_fin && <span className="text-sm font-normal text-red-700" role="alert">{errors.hora_fin.message}</span>}
             </label>
           )}
           <p className="text-xs leading-5 text-slate-600 sm:col-span-2">
@@ -295,24 +319,22 @@ export function FormularioNecesidadEmpresa({
           Requisitos indispensables
           <textarea
             className={`${claseEntrada} min-h-24 py-3`}
-            onChange={(evento) =>
-              cambiar("requisitos_obligatorios", evento.target.value)
-            }
             placeholder="Un requisito por línea"
-            value={datos.requisitos_obligatorios}
+            aria-invalid={Boolean(errors.requisitos_obligatorios)}
+            {...register("requisitos_obligatorios")}
           />
+          {errors.requisitos_obligatorios && <span className="text-sm font-normal text-red-700" role="alert">{errors.requisitos_obligatorios.message}</span>}
         </label>
 
         <label className="grid gap-2 text-sm font-semibold text-slate-700">
           Certificaciones requeridas
           <textarea
             className={`${claseEntrada} min-h-24 py-3`}
-            onChange={(evento) =>
-              cambiar("certificaciones_requeridas", evento.target.value)
-            }
             placeholder="Una certificación por línea"
-            value={datos.certificaciones_requeridas}
+            aria-invalid={Boolean(errors.certificaciones_requeridas)}
+            {...register("certificaciones_requeridas")}
           />
+          {errors.certificaciones_requeridas && <span className="text-sm font-normal text-red-700" role="alert">{errors.certificaciones_requeridas.message}</span>}
         </label>
 
         <div className="grid gap-5 sm:grid-cols-2">
@@ -322,21 +344,17 @@ export function FormularioNecesidadEmpresa({
               className={claseEntrada}
               max={70}
               min={0}
-              onChange={(evento) =>
-                cambiar("experiencia_minima", evento.target.value)
-              }
               type="number"
-              value={datos.experiencia_minima}
+              aria-invalid={Boolean(errors.experiencia_minima)}
+              {...register("experiencia_minima")}
             />
+            {errors.experiencia_minima && <span className="text-sm font-normal text-red-700" role="alert">{errors.experiencia_minima.message}</span>}
           </label>
           <label className="flex items-center gap-3 self-end pb-3 text-sm font-semibold text-slate-700">
             <input
-              checked={datos.requiere_tarjeta_profesional}
               className="h-4 w-4 accent-blue-700"
-              onChange={(evento) =>
-                cambiar("requiere_tarjeta_profesional", evento.target.checked)
-              }
               type="checkbox"
+              {...register("requiere_tarjeta_profesional")}
             />
             Exigir tarjeta profesional
           </label>
@@ -345,19 +363,17 @@ export function FormularioNecesidadEmpresa({
         <div className="grid gap-5 sm:grid-cols-2">
           <label className="grid gap-2 text-sm font-semibold text-slate-700">
             Presupuesto total mínimo (COP)
-            <EntradaDecimal
-              className={claseEntrada}
-              onChange={(valor) => cambiar("presupuesto_minimo", valor)}
-              value={datos.presupuesto_minimo}
-            />
+            <Controller control={control} name="presupuesto_minimo" render={({ field }) => (
+              <EntradaDecimal className={claseEntrada} onChange={field.onChange} value={field.value} />
+            )} />
+            {errors.presupuesto_minimo && <span className="text-sm font-normal text-red-700" role="alert">{errors.presupuesto_minimo.message}</span>}
           </label>
           <label className="grid gap-2 text-sm font-semibold text-slate-700">
             Presupuesto total máximo (COP)
-            <EntradaDecimal
-              className={claseEntrada}
-              onChange={(valor) => cambiar("presupuesto_maximo", valor)}
-              value={datos.presupuesto_maximo}
-            />
+            <Controller control={control} name="presupuesto_maximo" render={({ field }) => (
+              <EntradaDecimal className={claseEntrada} onChange={field.onChange} value={field.value} />
+            )} />
+            {errors.presupuesto_maximo && <span className="text-sm font-normal text-red-700" role="alert">{errors.presupuesto_maximo.message}</span>}
           </label>
         </div>
         <p className="text-xs text-slate-600">Usa puntos para los miles y coma para los decimales, por ejemplo 1.250.000,34.</p>
@@ -365,10 +381,10 @@ export function FormularioNecesidadEmpresa({
 
         <button
           className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-blue-700 px-5 font-semibold text-white transition hover:bg-blue-800 disabled:cursor-wait disabled:opacity-60"
-          disabled={guardando}
+          disabled={isSubmitting}
           type="submit"
         >
-          <Save aria-hidden="true" size={18} /><span className="max-lg:sr-only">{guardando
+          <Save aria-hidden="true" size={18} /><span className="max-lg:sr-only">{isSubmitting
             ? "Guardando..."
             : editando
               ? "Guardar cambios"

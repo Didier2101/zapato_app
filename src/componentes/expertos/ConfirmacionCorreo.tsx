@@ -33,21 +33,21 @@ export function ConfirmacionCorreo() {
   }
   return (
     <main className="mx-auto max-w-2xl px-5 py-16">
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+      <section className="rounded-2xl bg-brand-gray-50 p-6 text-brand-navy sm:p-8">
         <h1 className="text-2xl font-semibold">Confirmar nuevo correo</h1>
         {completado ? (
-          <p role="status" className="mt-4 flex items-center gap-2 text-emerald-700"><CheckCircle2 size={20} aria-hidden="true" /> Tu correo fue actualizado.</p>
+          <p role="status" className="mt-4 flex items-center gap-2"><CheckCircle2 size={20} aria-hidden="true" className="text-brand-amber" /> Tu correo fue actualizado.</p>
         ) : (
           <>
-            <p className="mt-3 text-slate-600">Debes tener iniciada la sesión de la cuenta que solicitó el cambio. El enlace vence una hora después de enviarse.</p>
-            {error && <p role="alert" className="mt-4 text-red-700">{error}</p>}
-            {sinSesion && <p className="mt-3 text-sm text-slate-600"><Link className="font-semibold text-blue-700 underline" href="/acceso">Inicia sesión</Link> y vuelve a abrir el enlace desde tu correo.</p>}
-            <button type="button" onClick={() => void confirmar()} disabled={procesando} aria-label="Confirmar correo" className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg bg-blue-700 px-5 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60">
+            <p className="mt-3">Debes tener iniciada la sesión de la cuenta que solicitó el cambio. El enlace vence una hora después de enviarse.</p>
+            {error && <p role="alert" className="mt-4">{error}</p>}
+            {sinSesion && <p className="mt-3 text-sm"><Link className="font-semibold underline decoration-brand-amber underline-offset-2" href="/acceso">Inicia sesión</Link> y vuelve a abrir el enlace desde tu correo.</p>}
+            <button type="button" onClick={() => void confirmar()} disabled={procesando} aria-label="Confirmar correo" className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-lg border border-brand-amber bg-brand-navy px-5 text-sm font-semibold text-brand-white transition hover:bg-brand-gray-50 hover:text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-amber disabled:opacity-60">
               <MailCheck size={18} aria-hidden="true" /><span className="max-lg:sr-only">{procesando ? "Confirmando..." : "Confirmar correo"}</span>
             </button>
           </>
         )}
-        {completado && <Link href="/expertos/cuenta" className="mt-5 inline-block font-semibold text-blue-700 underline">Volver a mi cuenta</Link>}
+        {completado && <Link href="/expertos/cuenta" className="mt-5 inline-block font-semibold underline decoration-brand-amber underline-offset-2">Volver a mi cuenta</Link>}
       </section>
     </main>
   );

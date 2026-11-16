@@ -63,7 +63,7 @@ export function FormularioInicioSesion() {
             aria-describedby={errors.correo ? "error-correo-acceso" : undefined}
             className="min-h-12 w-full rounded-lg bg-brand-gray-50 px-3 font-normal text-brand-navy outline-none transition focus:ring-2 focus:ring-brand-amber"
           />
-          {errors.correo && <span id="error-correo-acceso" className="text-sm font-normal text-brand-navy" role="alert">{errors.correo.message}</span>}
+          {errors.correo && <span id="error-correo-acceso" className="text-sm font-normal text-red-700" role="alert">{errors.correo.message}</span>}
         </label>
         <div className="grid gap-1.5 text-sm font-semibold text-brand-navy">
           <label htmlFor="contrasena">Contraseña</label>
@@ -91,7 +91,7 @@ export function FormularioInicioSesion() {
             </button>
           </div>
           {errors.contrasena && (
-            <span id="error-contrasena-acceso" className="text-sm font-normal text-brand-navy" role="alert">{errors.contrasena.message}</span>
+            <span id="error-contrasena-acceso" className="text-sm font-normal text-red-700" role="alert">{errors.contrasena.message}</span>
           )}
         </div>
         {errorApi && (
