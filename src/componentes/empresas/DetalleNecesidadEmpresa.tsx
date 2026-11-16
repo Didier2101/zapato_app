@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Check, Pencil, Power, Search, X } from "lucide-react";
+import { Check, Eye, LoaderCircle, Pencil, Power, Search, X } from "lucide-react";
 import { FormularioNecesidadEmpresa } from "@/componentes/empresas/FormularioNecesidadEmpresa";
 import { useCriterioActivoSwal } from "@/componentes/notificaciones/CriterioActivoSwal";
 import type {
@@ -276,6 +276,7 @@ export function DetalleNecesidadEmpresa({ necesidadId }: { necesidadId: string }
   const [editando, setEditando] = useState(false);
   const [guardandoAccion, setGuardandoAccion] = useState(false);
   const [buscandoExpertos, setBuscandoExpertos] = useState(false);
+  const [mostrarCoincidencias, setMostrarCoincidencias] = useState(false);
   const [seleccionando, setSeleccionando] = useState<string | null>(null);
   const [guardandoValoracion, setGuardandoValoracion] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -429,6 +430,7 @@ export function DetalleNecesidadEmpresa({ necesidadId }: { necesidadId: string }
       );
       try {
         await cargarDetalle();
+        setMostrarCoincidencias(true);
       } catch (fallo: unknown) {
         setError(
           `La búsqueda se realizó, pero no se pudo actualizar la lista: ${mostrarError(fallo)}`,
@@ -642,23 +644,37 @@ export function DetalleNecesidadEmpresa({ necesidadId }: { necesidadId: string }
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <h2 className="text-2xl font-semibold text-slate-950">
-                  Buscar expertos
+                  {seleccionada ? "Especialista seleccionado" : "Buscar expertos"}
                 </h2>
                 <p className="mt-1 text-sm text-slate-600">
-                  La búsqueda no se ejecuta al publicar la necesidad. Al buscar,
-                  verás opciones anónimas y sus datos de contacto seguirán protegidos.
+                  {seleccionada
+                    ? "El perfil elegido y sus controles permanecen ocultos hasta que decidas verlos."
+                    : "La búsqueda no se ejecuta al publicar la necesidad. Al buscar, verás opciones anónimas y sus datos de contacto seguirán protegidos."}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3">
-                {necesidad.busqueda_expertos_en !== null && (
+                {mostrarCoincidencias && necesidad.busqueda_expertos_en !== null && (
                   <span className="text-sm text-slate-500">
                     {coincidencias.length} opción(es) compatibles
                   </span>
                 )}
-                {!seleccionada && (
+                {seleccionada ? (
+                  <button
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-navy px-5 text-sm font-semibold text-brand-white transition hover:bg-brand-gray-50 hover:text-brand-navy"
+                    aria-expanded={mostrarCoincidencias}
+                    onClick={() => setMostrarCoincidencias(!mostrarCoincidencias)}
+                    type="button"
+                  >
+                    <Eye aria-hidden="true" size={18} />
+                    {mostrarCoincidencias
+                      ? "Ocultar especialista"
+                      : "Ver especialista seleccionado"}
+                  </button>
+                ) : (
                   <button
                     className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-navy px-5 text-sm font-semibold text-brand-white transition hover:bg-brand-gray-50 hover:text-brand-navy disabled:cursor-not-allowed disabled:opacity-50"
                     disabled={!activa || guardandoAccion || buscandoExpertos}
+                    aria-expanded={mostrarCoincidencias}
                     onClick={() => void buscarExpertos()}
                     type="button"
                   >
@@ -672,11 +688,13 @@ export function DetalleNecesidadEmpresa({ necesidadId }: { necesidadId: string }
                 )}
               </div>
             </div>
-            {necesidad.busqueda_expertos_en === null ? (
+            {!mostrarCoincidencias ? (
               <p className="mt-5 rounded-xl bg-brand-gray-50 p-4 text-sm leading-6 text-slate-600">
-                Presiona «Buscar expertos» cuando quieras consultar perfiles
-                compatibles. La búsqueda está disponible cuando la necesidad
-                está activa.
+                {seleccionada
+                  ? "Presiona «Ver especialista seleccionado» para mostrar el perfil y las acciones disponibles."
+                  : necesidad.busqueda_expertos_en === null
+                    ? "Presiona «Buscar expertos» cuando quieras consultar perfiles compatibles. La búsqueda está disponible cuando la necesidad está activa."
+                    : "Hay una búsqueda anterior. Presiona «Buscar de nuevo» para consultar y ver los perfiles compatibles."}
               </p>
             ) : (
               <PanelCoincidencias
@@ -706,6 +724,31 @@ export function DetalleNecesidadEmpresa({ necesidadId }: { necesidadId: string }
             )}
           </section>
         </>
+      )}
+      {buscandoExpertos && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-5 backdrop-blur-sm">
+          <div
+            aria-labelledby="buscando-especialistas-titulo"
+            aria-modal="true"
+            className="w-full max-w-sm rounded-2xl bg-brand-white p-8 text-center shadow-2xl"
+            role="dialog"
+          >
+            <LoaderCircle
+              aria-hidden="true"
+              className="mx-auto animate-spin text-brand-amber motion-reduce:animate-none"
+              size={40}
+            />
+            <h2
+              className="mt-4 text-xl font-semibold text-brand-navy"
+              id="buscando-especialistas-titulo"
+            >
+              Buscando especialistas
+            </h2>
+            <p className="mt-2 text-sm text-slate-600">
+              Estamos revisando los perfiles compatibles con tu necesidad.
+            </p>
+          </div>
+        </div>
       )}
     </main>
   );

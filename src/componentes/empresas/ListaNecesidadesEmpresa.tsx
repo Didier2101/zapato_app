@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Eye } from "lucide-react";
 import { IndicadorCarga } from "@/componentes/navegacion/IndicadorCarga";
 import { consultarSesion } from "@/servicios/autenticacion.service";
 import {
@@ -83,8 +83,8 @@ export function ListaNecesidadesEmpresa() {
             Mis necesidades
           </h1>
           <p className="mt-3 max-w-2xl leading-7 text-slate-600">
-            Cada necesidad tiene su propio detalle, candidatos y controles de
-            publicación.
+            Consulta los detalles y administra la publicación de cada
+            necesidad.
           </p>
         </div>
         <Link
@@ -141,10 +141,7 @@ export function ListaNecesidadesEmpresa() {
                 <ul className="mt-4 grid gap-4 md:grid-cols-2">
                   {elementos.map((necesidad) => (
                     <li key={necesidad.id}>
-                      <Link
-                        className="block h-full rounded-2xl bg-brand-gray-50 p-5 transition hover:shadow-sm"
-                        href={`/empresas/necesidades/${necesidad.id}`}
-                      >
+                      <article className="flex h-full flex-col rounded-2xl bg-brand-gray-50 p-5">
                         <div className="flex items-start justify-between gap-3">
                           <h3 className="font-semibold text-slate-950">
                             {necesidad.titulo}
@@ -173,13 +170,15 @@ export function ListaNecesidadesEmpresa() {
                               }`
                             : "Fecha pendiente"}
                         </p>
-                        <p className="mt-3 text-xs font-medium text-brand-amber">
-                          {necesidad.busqueda_expertos_en === null
-                            ? "Búsqueda pendiente · Ver detalle"
-                            : `${necesidad.cantidad_coincidencias} especialistas compatibles · Ver detalle`}
-                          {" "}<ArrowRight aria-hidden="true" className="inline" size={14} />
-                        </p>
-                      </Link>
+                        <Link
+                          className="mt-5 inline-flex min-h-10 items-center justify-center gap-2 self-start rounded-lg border border-brand-amber bg-brand-navy px-4 text-sm font-semibold text-brand-white transition hover:bg-brand-gray-50 hover:text-brand-navy"
+                          href={`/empresas/necesidades/${necesidad.id}`}
+                        >
+                          <Eye aria-hidden="true" size={16} />
+                          Ver
+                          <ArrowRight aria-hidden="true" size={14} />
+                        </Link>
+                      </article>
                     </li>
                   ))}
                 </ul>

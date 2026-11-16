@@ -217,7 +217,7 @@ export function FormularioNecesidadEmpresa({
       )}
 
       <form
-        className="mt-8 grid gap-5 rounded-2xl bg-brand-gray-50 p-6 sm:p-8"
+        className="mt-8 grid gap-5 rounded-2xl bg-brand-white p-6 sm:p-8"
         noValidate
         onSubmit={handleSubmit(guardar)}
       >
