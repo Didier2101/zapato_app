@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { esquemaCredencialExperto } from "@/funcionalidades/expertos/esquemas/perfil-experto.schema";
 
 const esquemaPasoProgreso = z.object({
   clave: z.string(),
@@ -68,14 +69,7 @@ export const esquemaExpertoPendiente = z.object({
     pasos: z.array(esquemaPasoProgreso),
   }),
   cursos: z.array(esquemaCursoSeguimiento),
-  documentos: z.array(
-    z.object({
-      id: z.uuid(),
-      tipo: z.string(),
-      nombre_documento: z.string().nullable(),
-      estado: z.string(),
-    }),
-  ),
+  documentos: z.array(esquemaCredencialExperto),
 });
 
 export const esquemaDecisionExperto = z.object({

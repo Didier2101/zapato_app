@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Pencil } from "lucide-react";
 import { useEffect, useState } from "react";
 import { FormularioPerfilExperto } from "@/componentes/expertos/FormularioPerfilExperto";
+import { FormularioActualizacionesPerfil } from "@/componentes/expertos/FormularioActualizacionesPerfil";
 import type { PerfilExperto } from "@/funcionalidades/expertos/esquemas/perfil-experto.schema";
 import { consultarMiPerfilExperto, urlDescargaDocumentoExperto, urlFotoExperto } from "@/servicios/perfil-experto.service";
 import { ErrorApi } from "@/servicios/expertos.service";
@@ -28,13 +29,14 @@ export function PerfilConfiguracion({ editar = false }: { editar?: boolean }) {
     if (perfil.estado_verificacion === "borrador" || perfil.estado_verificacion === "rechazado") {
       return <FormularioPerfilExperto perfil={perfil} onActualizar={setPerfil} />;
     }
+    if (perfil.estado_verificacion === "verificado") {
+      return <FormularioActualizacionesPerfil perfil={perfil} onActualizar={setPerfil} />;
+    }
     return (
-      <section className="rounded-2xl bg-brand-gray-50 p-6 text-brand-navy">
+      <section className="rounded-2xl bg-brand-gray-50 p-4 text-center text-brand-navy sm:p-8 sm:text-left">
         <h2 className="text-xl font-semibold">Edición del perfil</h2>
         <p className="mt-3 leading-7">
-          {perfil.estado_verificacion === "pendiente"
-            ? "Tu expediente está en revisión y no se puede modificar por ahora."
-            : "La edición de perfiles aprobados con revisión de cambios aún no está disponible. Tu perfil aprobado permanece sin cambios."}
+          Tu expediente está en revisión y no se puede modificar por ahora.
         </p>
       </section>
     );
@@ -58,9 +60,9 @@ export function PerfilConfiguracion({ editar = false }: { editar?: boolean }) {
 
   return (
     <div className="grid gap-5">
-      <section className="rounded-2xl bg-brand-gray-50 p-6 sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
+      <section className="rounded-2xl bg-brand-gray-50 p-4 sm:p-8">
+        <div className="flex flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
+          <div className="flex flex-col items-center gap-4 sm:flex-row">
             {perfil.tiene_foto && !errorFoto && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={urlFotoExperto()} alt="Tu foto de perfil" onError={() => setErrorFoto(true)} className="h-24 w-24 rounded-full object-cover" />
@@ -75,7 +77,7 @@ export function PerfilConfiguracion({ editar = false }: { editar?: boolean }) {
             <Pencil aria-hidden="true" size={18} /><span className="max-lg:sr-only">Editar perfil</span>
           </Link>
         </div>
-        <dl className="mt-6 grid gap-5 sm:grid-cols-2">
+        <dl className="mt-6 grid gap-5 text-center sm:grid-cols-2 sm:text-left">
           {campos.map(({ etiqueta, valor }) => (
             <div key={etiqueta}>
               <dt className="text-xs font-semibold text-brand-navy">{etiqueta}</dt>
@@ -88,13 +90,34 @@ export function PerfilConfiguracion({ editar = false }: { editar?: boolean }) {
           </div>
         </dl>
       </section>
-      <section className="rounded-2xl bg-brand-gray-50 p-6 sm:p-8">
+      <section className="rounded-2xl bg-brand-gray-50 p-4 sm:p-8">
         <h2 className="text-xl font-semibold text-brand-navy">Documentos</h2>
         <ul className="mt-4 grid gap-3">
           {perfil.documentos.map((documento) => (
-            <li key={documento.id} className="flex flex-wrap justify-between gap-3 text-sm">
-              <span className="capitalize text-brand-navy">{documento.nombre_documento || documento.tipo} · {documento.estado}</span>
-              <a className="font-semibold text-brand-amber underline" href={urlDescargaDocumentoExperto(documento.id)}>Descargar PDF</a>
+            <li key={documento.id} className="flex flex-col justify-between gap-3 rounded-xl border border-brand-navy/10 p-4 text-center text-sm sm:flex-row sm:items-center sm:text-left">
+              <div>
+                <p className="font-semibold capitalize text-brand-navy">
+                  {documento.nombre_documento || documento.tipo.replaceAll("_", " ")}
+                </p>
+                {documento.institucion && <p className="mt-1 text-brand-navy">{documento.institucion}</p>}
+                {documento.nivel_academico && (
+                  <p className="mt-1 text-brand-navy">
+                    {[documento.nivel_academico, documento.anio_graduacion].filter(Boolean).join(" · ")}
+                  </p>
+                )}
+                {(documento.emitida_el || documento.vence_el) && (
+                  <p className="mt-1 text-brand-navy">
+                    {documento.emitida_el ? `Emitida: ${documento.emitida_el}` : ""}
+                    {documento.emitida_el && documento.vence_el ? " · " : ""}
+                    {documento.vence_el ? `Vence: ${documento.vence_el}` : ""}
+                  </p>
+                )}
+                <p className="mt-1 capitalize text-brand-navy">Estado: {documento.estado}</p>
+                {documento.observacion_revision && (
+                  <p className="mt-1 text-red-700">Motivo: {documento.observacion_revision}</p>
+                )}
+              </div>
+              <a className="shrink-0 font-semibold text-brand-amber underline" href={urlDescargaDocumentoExperto(documento.id)}>Descargar PDF</a>
             </li>
           ))}
           {!perfil.documentos.length && <li className="text-sm text-brand-navy">No hay documentos cargados.</li>}

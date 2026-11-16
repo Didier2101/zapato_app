@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Check, RotateCcw } from "lucide-react";
+import { ArrowLeft, Check, CheckCircle, RotateCcw } from "lucide-react";
 import { criterioActivoToast as toast } from "@/componentes/notificaciones/CriterioActivoToast";
 import type { ExpertoPendiente } from "@/funcionalidades/admin/esquemas/revision-expertos.schema";
 import {
+  aprobarActualizacionExperto,
   aprobarExperto,
   consultarDetalleSeguimientoExperto,
+  rechazarActualizacionExperto,
   rechazarExperto,
   urlDescargaCredencial,
 } from "@/servicios/administracion.service";
@@ -44,6 +46,8 @@ export function DetalleSeguimientoExperto() {
   const [motivo, setMotivo] = useState("");
   const [cargando, setCargando] = useState(true);
   const [procesando, setProcesando] = useState(false);
+  const [procesandoCredencial, setProcesandoCredencial] = useState<string | null>(null);
+  const [motivosCredenciales, setMotivosCredenciales] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [errorFoto, setErrorFoto] = useState(false);
 
@@ -86,6 +90,31 @@ export function DetalleSeguimientoExperto() {
       toast.error(mensajeError(fallo));
     } finally {
       setProcesando(false);
+    }
+  }
+
+  async function decidirActualizacion(credencialId: string, aprobado: boolean) {
+    if (!experto) return;
+    const motivoCredencial = motivosCredenciales[credencialId]?.trim() ?? "";
+    if (!aprobado && motivoCredencial.length < 10) {
+      toast.error("Indica un motivo de al menos 10 caracteres para rechazar el dato.");
+      return;
+    }
+
+    setProcesandoCredencial(credencialId);
+    try {
+      if (aprobado) {
+        await aprobarActualizacionExperto(experto.perfil_id, credencialId);
+        toast.success("Dato aprobado y agregado al perfil del experto.");
+      } else {
+        await rechazarActualizacionExperto(experto.perfil_id, credencialId, motivoCredencial);
+        toast.success("Dato rechazado. El motivo quedó visible para el experto.");
+      }
+      setExperto(await consultarDetalleSeguimientoExperto(perfilId));
+    } catch (fallo) {
+      toast.error(mensajeError(fallo));
+    } finally {
+      setProcesandoCredencial(null);
     }
   }
 
@@ -315,9 +344,27 @@ export function DetalleSeguimientoExperto() {
                 <li className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-slate-50 p-3" key={documento.id}>
                   <span>
                     <span className="block text-sm font-medium text-slate-800">
-                      {documento.nombre_documento || documento.tipo}
+                      {documento.nombre_documento || documento.tipo.replaceAll("_", " ")}
                     </span>
-                    <span className="mt-1 block text-xs text-slate-500">{documento.estado}</span>
+                    {documento.institucion && <span className="mt-1 block text-xs text-slate-600">{documento.institucion}</span>}
+                    {documento.nivel_academico && (
+                      <span className="mt-1 block text-xs text-slate-600">
+                        {[documento.nivel_academico, documento.anio_graduacion].filter(Boolean).join(" · ")}
+                      </span>
+                    )}
+                    {(documento.emitida_el || documento.vence_el) && (
+                      <span className="mt-1 block text-xs text-slate-600">
+                        {documento.emitida_el ? `Emitida: ${documento.emitida_el}` : ""}
+                        {documento.emitida_el && documento.vence_el ? " · " : ""}
+                        {documento.vence_el ? `Vence: ${documento.vence_el}` : ""}
+                      </span>
+                    )}
+                    <span className="mt-1 block text-xs capitalize text-slate-500">{documento.estado}</span>
+                    {documento.observacion_revision && (
+                      <span className="mt-1 block text-xs text-red-700">
+                        Motivo: {documento.observacion_revision}
+                      </span>
+                    )}
                   </span>
                   <a
                     className="text-sm font-semibold text-blue-700 underline"
@@ -325,6 +372,43 @@ export function DetalleSeguimientoExperto() {
                   >
                     Descargar PDF
                   </a>
+                  {experto.estado_verificacion === "verificado" &&
+                    documento.estado === "pendiente" &&
+                    ["certificacion_adicional", "estudio_adicional"].includes(documento.tipo) && (
+                      <div className="grid w-full gap-2 border-t border-slate-200 pt-3">
+                        <label className="grid gap-1 text-xs font-semibold text-slate-700">
+                          Motivo de rechazo (mínimo 10 caracteres)
+                          <textarea
+                            className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal text-slate-900"
+                            maxLength={1000}
+                            onChange={(evento) => setMotivosCredenciales((actuales) => ({
+                              ...actuales,
+                              [documento.id]: evento.target.value,
+                            }))}
+                            rows={2}
+                            value={motivosCredenciales[documento.id] ?? ""}
+                          />
+                        </label>
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-emerald-700 px-3 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                            disabled={procesandoCredencial !== null}
+                            onClick={() => void decidirActualizacion(documento.id, true)}
+                            type="button"
+                          >
+                            <CheckCircle aria-hidden="true" size={17} /> Aprobar dato
+                          </button>
+                          <button
+                            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-red-300 px-3 text-sm font-semibold text-red-800 hover:bg-red-50 disabled:opacity-50"
+                            disabled={procesandoCredencial !== null || (motivosCredenciales[documento.id]?.trim().length ?? 0) < 10}
+                            onClick={() => void decidirActualizacion(documento.id, false)}
+                            type="button"
+                          >
+                            <RotateCcw aria-hidden="true" size={17} /> Rechazar dato
+                          </button>
+                        </div>
+                      </div>
+                    )}
                 </li>
               ))}
               {experto.documentos.length === 0 && (

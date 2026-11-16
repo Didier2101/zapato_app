@@ -451,21 +451,21 @@ export function FormularioPerfilExperto({
   );
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
-      <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-amber">
+    <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 sm:py-14">
+      <p className="text-center text-xs font-bold uppercase tracking-[0.14em] text-brand-amber sm:text-left">
         Registro de experto · Paso {paso} de 5
       </p>
-      <h1 className="mt-2 text-4xl font-semibold tracking-[-0.04em] text-brand-navy">
+      <h1 className="mt-2 text-center text-3xl font-semibold tracking-[-0.04em] text-brand-navy sm:text-left sm:text-4xl">
         Completa tu perfil
       </h1>
-      <p className="mt-3 max-w-3xl leading-7 text-brand-navy">
+      <p className="mx-auto mt-3 max-w-3xl text-center leading-7 text-brand-navy sm:mx-0 sm:text-left">
         Guarda cada fase para continuar después. Tu expediente se enviará al
         administrador solo cuando completes los datos y documentos obligatorios.
       </p>
 
       <ol
         aria-label="Fases del registro"
-        className="my-8 grid gap-3 sm:grid-cols-5"
+        className="mx-auto my-8 grid max-w-4xl gap-2 sm:mx-0 sm:grid-cols-5 sm:gap-3"
       >
         {pasos.map(({ numero, titulo: nombrePaso }) => {
           const completado = numero === 1 || numero < paso;
@@ -473,7 +473,7 @@ export function FormularioPerfilExperto({
           return (
             <li
               aria-current={actual ? "step" : undefined}
-              className={`flex items-center gap-2 rounded-lg border p-3 text-sm ${
+              className={`flex items-center justify-center gap-2 rounded-lg border p-3 text-center text-sm sm:justify-start sm:text-left ${
                 actual
                   ? "border-brand-amber bg-brand-navy font-bold text-brand-white"
                   : completado
@@ -493,13 +493,13 @@ export function FormularioPerfilExperto({
 
       {paso >= 2 && paso <= 4 && (
         <form
-          className="grid gap-5"
+          className="mx-auto grid w-full max-w-4xl gap-5 sm:mx-0"
           noValidate
           onSubmit={(evento) => void guardarYContinuar(evento)}
         >
           {paso === 2 && (
             <>
-              <h2 className="text-2xl font-semibold text-brand-navy ">
+              <h2 className="text-center text-2xl font-semibold text-brand-navy sm:text-left">
                 2. Datos personales
               </h2>
               <div className="grid gap-5 sm:grid-cols-2">
@@ -551,7 +551,7 @@ export function FormularioPerfilExperto({
 
           {paso === 3 && (
             <>
-              <h2 className="text-2xl font-semibold text-brand-navy ">
+              <h2 className="text-center text-2xl font-semibold text-brand-navy sm:text-left">
                 3. Datos profesionales
               </h2>
               <div className="grid gap-5 sm:grid-cols-2">
@@ -622,7 +622,7 @@ export function FormularioPerfilExperto({
 
           {paso === 4 && (
             <>
-              <h2 className="text-2xl font-semibold text-brand-navy ">
+              <h2 className="text-center text-2xl font-semibold text-brand-navy sm:text-left">
                 4. Datos educativos
               </h2>
               <p className="text-sm leading-6 text-brand-navy ">
@@ -662,10 +662,10 @@ export function FormularioPerfilExperto({
             </>
           )}
 
-          <div className="flex flex-wrap justify-between gap-3 border-t border-brand-amber pt-5">
+          <div className="flex flex-col justify-center gap-3 border-t border-brand-amber pt-5 sm:flex-row sm:justify-between">
             {paso > 2 ? (
               <button
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-white px-5 font-semibold text-brand-navy transition hover:bg-brand-gray-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-amber"
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-white px-5 font-semibold text-brand-navy transition hover:bg-brand-gray-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-amber sm:w-auto"
                 onClick={() => setPaso((actual) => actual - 1)}
                 type="button"
               >
@@ -675,7 +675,7 @@ export function FormularioPerfilExperto({
               <span />
             )}
             <button
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-navy px-5 text-sm font-semibold text-brand-white transition hover:bg-brand-gray-50 hover:text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-amber disabled:opacity-60"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-navy px-5 text-sm font-semibold text-brand-white transition hover:bg-brand-gray-50 hover:text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-amber disabled:opacity-60 sm:w-auto"
               disabled={guardando}
               type="submit"
             >
@@ -727,16 +727,16 @@ export function FormularioPerfilExperto({
               />
             )}
           </div>
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-brand-amber pt-5 ">
+          <div className="mt-6 flex flex-col items-stretch justify-center gap-3 border-t border-brand-amber pt-5 sm:flex-row sm:items-center sm:justify-between">
             <button
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-white px-5 font-semibold text-brand-navy transition hover:bg-brand-gray-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-amber"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-white px-5 font-semibold text-brand-navy transition hover:bg-brand-gray-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-amber sm:w-auto"
               onClick={() => setPaso(4)}
               type="button"
             >
               <ArrowLeft aria-hidden="true" size={18} /><span className="max-lg:sr-only">Anterior</span>
             </button>
             <button
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-navy px-5 font-semibold text-brand-white transition hover:bg-brand-gray-50 hover:text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-amber disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-navy px-5 font-semibold text-brand-white transition hover:bg-brand-gray-50 hover:text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-amber disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
               disabled={!documentosCompletos || !perfil.tiene_foto || enviando}
               onClick={() => void enviarRevision()}
               type="button"

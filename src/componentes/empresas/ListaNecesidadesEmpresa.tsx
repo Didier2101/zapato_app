@@ -174,8 +174,10 @@ export function ListaNecesidadesEmpresa() {
                             : "Fecha pendiente"}
                         </p>
                         <p className="mt-3 text-xs font-medium text-blue-700">
-                          {necesidad.cantidad_coincidencias} especialistas
-                          compatibles · Ver detalle <ArrowRight aria-hidden="true" className="inline" size={14} />
+                          {necesidad.busqueda_expertos_en === null
+                            ? "Búsqueda pendiente · Ver detalle"
+                            : `${necesidad.cantidad_coincidencias} especialistas compatibles · Ver detalle`}
+                          {" "}<ArrowRight aria-hidden="true" className="inline" size={14} />
                         </p>
                       </Link>
                     </li>

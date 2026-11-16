@@ -85,8 +85,8 @@ export function ConfiguracionDisponibilidadExperto({
   }
 
   return (
-    <section className="rounded-2xl bg-brand-gray-50 p-6 sm:p-8">
-      <div className="max-w-3xl">
+    <section className="rounded-2xl bg-brand-white p-4 sm:p-8">
+      <div className="mx-auto max-w-3xl text-center sm:mx-0 sm:text-left">
         <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-amber">
           Servicios y disponibilidad
         </p>
@@ -127,14 +127,14 @@ export function ConfiguracionDisponibilidadExperto({
             Registra al menos una tarifa; puedes indicar la tarifa por hora,
             por día o ambas.
           </p>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
             <Controller control={control} name="dias_disponibles" render={({ field }) => (
               <>
                 {diasSemana.map((nombre, dia) => (
                   <label
                     className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-3 text-sm font-medium transition ${
                       field.value.includes(dia)
-                        ? "border-brand-amber bg-brand-gray-50 text-brand-amber"
+                        ? "border-brand-amber bg-brand-white text-brand-amber"
                         : "border-transparent bg-brand-white text-brand-navy hover:bg-brand-gray-50"
                     }`}
                     key={nombre}
@@ -164,9 +164,9 @@ export function ConfiguracionDisponibilidadExperto({
           ) : null}
         </fieldset>
 
-        <div>
+        <div className="flex justify-center sm:justify-start">
           <button
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-navy px-5 text-sm font-semibold text-brand-white transition hover:bg-brand-gray-50 hover:text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-amber disabled:cursor-wait disabled:opacity-60"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-navy px-5 text-sm font-semibold text-brand-white transition hover:bg-brand-gray-50 hover:text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-amber disabled:cursor-wait disabled:opacity-60 sm:w-auto"
             disabled={isSubmitting}
             type="submit"
           >

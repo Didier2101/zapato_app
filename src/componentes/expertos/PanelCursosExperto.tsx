@@ -30,17 +30,27 @@ function FormularioEvaluacionCurso({
   procesando: boolean;
   onEnviar: (respuestas: number[]) => Promise<boolean>;
 }) {
+  const esquemaIndiceRespuesta = z
+    .union([
+      z.number().int(),
+      z.string().regex(/^\d+$/).transform(Number),
+    ])
+    .pipe(z.number().int().min(0, "Selecciona una respuesta."));
   const esquemaRespuestas = z.object({
-    respuestas: z.array(
-      z.number().int().min(0, "Selecciona una respuesta."),
-    ).length(curso.preguntas.length, "Responde todas las preguntas."),
+    respuestas: z
+      .array(esquemaIndiceRespuesta)
+      .length(curso.preguntas.length, "Responde todas las preguntas."),
   });
   const {
     register,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<z.input<typeof esquemaRespuestas>>({
+  } = useForm<
+    z.input<typeof esquemaRespuestas>,
+    unknown,
+    z.output<typeof esquemaRespuestas>
+  >({
     resolver: zodResolver(esquemaRespuestas),
     defaultValues: { respuestas: Array(curso.preguntas.length).fill(-1) },
   });
@@ -71,7 +81,7 @@ function FormularioEvaluacionCurso({
                 type="radio"
                 value={indiceOpcion}
                 disabled={curso.completado || procesando || isSubmitting}
-                {...register(`respuestas.${indicePregunta}`, { valueAsNumber: true })}
+                {...register(`respuestas.${indicePregunta}`)}
               />
               <span>{opcion}</span>
             </label>
@@ -85,7 +95,7 @@ function FormularioEvaluacionCurso({
       ))}
       {!curso.completado && (
         <button
-          className="inline-flex min-h-11 items-center justify-center gap-2 justify-self-start rounded-lg border border-brand-amber bg-brand-navy px-5 text-sm font-semibold text-brand-white hover:bg-brand-gray-50 hover:text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-amber disabled:cursor-wait disabled:opacity-50"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 justify-self-center rounded-lg border border-brand-amber bg-brand-navy px-5 text-sm font-semibold text-brand-white hover:bg-brand-gray-50 hover:text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-amber disabled:cursor-wait disabled:opacity-50 sm:w-auto sm:justify-self-start"
           type="submit"
           disabled={procesando || isSubmitting}
         >
@@ -167,15 +177,15 @@ export function PanelCursosExperto({ cursoId }: { cursoId?: string }) {
   const cursoSeleccionado = cursos.find((curso) => curso.id === cursoId);
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-5 py-8 sm:px-8 sm:py-12">
-      <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-amber">
+    <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-8 sm:py-12">
+      <p className="text-center text-xs font-bold uppercase tracking-[0.14em] text-brand-amber sm:text-left">
         Mi espacio profesional / Formación
       </p>
-      {cursoId && <Link href="/expertos/cursos" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-brand-amber"><ArrowLeft size={17} aria-hidden="true" /> Volver a mis cursos</Link>}
-      <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-brand-navy sm:text-4xl">
+      {cursoId && <div className="mt-4 text-center sm:text-left"><Link href="/expertos/cursos" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-amber"><ArrowLeft size={17} aria-hidden="true" /> Volver a mis cursos</Link></div>}
+      <h1 className="mt-3 text-center text-3xl font-semibold tracking-[-0.04em] text-brand-navy sm:text-left sm:text-4xl">
         Cursos obligatorios
       </h1>
-      <p className="mt-3 max-w-3xl leading-7 text-brand-navy">
+      <p className="mx-auto mt-3 max-w-3xl text-center leading-7 text-brand-navy sm:mx-0 sm:text-left">
         Completa cada curso y aprueba su evaluación con al menos 80%. Puedes
         volver a intentarlo sin límite. La formación es necesaria para terminar
         la activación de tu perfil.
@@ -210,7 +220,7 @@ export function PanelCursosExperto({ cursoId }: { cursoId?: string }) {
       {!cargando && cursos.length > 0 && (
         <>
           {!cursoId && <section className="mt-8 rounded-xl bg-brand-gray-50 p-5">
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-col items-center justify-between gap-2 text-center sm:flex-row sm:text-left">
               <h2 className="font-semibold text-brand-navy">Avance de formación</h2>
               <span className="text-sm font-semibold text-brand-amber">
                 {cursosCompletados} de {cursos.length}
@@ -245,9 +255,9 @@ export function PanelCursosExperto({ cursoId }: { cursoId?: string }) {
                 <span className={`rounded-full px-3 py-1 text-xs font-semibold ${curso.completado ? "bg-brand-gray-50 text-brand-navy" : "bg-brand-gray-50 text-brand-amber"}`}>
                   {curso.completado ? "Completado" : "Pendiente"}
                 </span>
-                <h2 className="mt-3 text-xl font-semibold text-brand-navy">{curso.titulo}</h2>
+                <h2 className="mt-3 text-center text-xl font-semibold text-brand-navy sm:text-left">{curso.titulo}</h2>
                 <p className="mt-2 leading-7 text-brand-navy">{curso.descripcion}</p>
-                <Link href={`/expertos/cursos/${curso.id}`} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg border border-brand-amber bg-brand-navy px-4 text-sm font-semibold text-brand-white hover:bg-brand-gray-50 hover:text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-amber">
+                <Link href={`/expertos/cursos/${curso.id}`} className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-navy px-4 text-sm font-semibold text-brand-white hover:bg-brand-gray-50 hover:text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-amber sm:w-auto">
                   <ArrowRight size={18} aria-hidden="true" /> {curso.completado ? "Ver curso" : "Realizar curso"}
                 </Link>
               </article>
@@ -255,11 +265,11 @@ export function PanelCursosExperto({ cursoId }: { cursoId?: string }) {
             {cursoSeleccionado && [cursoSeleccionado].map((curso) => (
               <article className="rounded-2xl bg-brand-gray-50 p-5 sm:p-7" key={curso.id}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
+                  <div className="min-w-0 text-center sm:text-left">
                     <span className={`rounded-full px-3 py-1 text-xs font-semibold ${curso.completado ? "bg-brand-gray-50 text-brand-navy" : "bg-brand-gray-50 text-brand-amber"}`}>
                       {curso.completado ? "Completado" : "Pendiente"}
                     </span>
-                    <h2 className="mt-3 text-xl font-semibold text-brand-navy">{curso.titulo}</h2>
+                    <h2 className="mt-3 break-words text-xl font-semibold text-brand-navy">{curso.titulo}</h2>
                     <p className="mt-2 leading-7 text-brand-navy">{curso.descripcion}</p>
                   </div>
                   {curso.puntaje !== null && (

@@ -1,4 +1,4 @@
-import type { ZodType } from "zod";
+import { z, type ZodType } from "zod";
 import {
   esquemaDecisionExperto,
   esquemaExpertoPendiente,
@@ -7,6 +7,10 @@ import {
   type ExpertoPendiente,
   type FilaSeguimientoExperto,
 } from "@/funcionalidades/admin/esquemas/revision-expertos.schema";
+import {
+  esquemaCredencialExperto,
+  type CredencialExperto,
+} from "@/funcionalidades/expertos/esquemas/perfil-experto.schema";
 import {
   esquemaCursoAdmin,
   esquemaCursoDatos,
@@ -21,6 +25,14 @@ import {
 } from "@/funcionalidades/admin/esquemas/necesidades.schema";
 import { ErrorApi } from "@/servicios/expertos.service";
 import { esquemaConfiguracionComercial, type ConfiguracionComercial } from "@/funcionalidades/comercial/esquemas";
+import {
+  esquemaComentarioPendiente,
+  esquemaDecisionComentario,
+  esquemaDecisionDisputa,
+  esquemaDisputaCompletadoPendiente,
+  type ComentarioPendiente,
+  type DisputaCompletadoPendiente,
+} from "@/funcionalidades/valoraciones.schema";
 
 const URL_API =
   process.env.NEXT_PUBLIC_API_URL ?? "/api/v1";
@@ -181,5 +193,71 @@ export function rechazarExperto(
     `/administracion/expertos/${perfilId}/rechazar`,
     esquemaDecisionExperto,
     { method: "POST", body: JSON.stringify({ motivo }) },
+  );
+}
+
+export function aprobarActualizacionExperto(
+  perfilId: string,
+  credencialId: string,
+): Promise<CredencialExperto> {
+  return solicitar(
+    `/administracion/expertos/${perfilId}/actualizaciones/${credencialId}/aprobar`,
+    esquemaCredencialExperto,
+    { method: "POST" },
+  );
+}
+
+export function rechazarActualizacionExperto(
+  perfilId: string,
+  credencialId: string,
+  motivo: string,
+): Promise<CredencialExperto> {
+  return solicitar(
+    `/administracion/expertos/${perfilId}/actualizaciones/${credencialId}/rechazar`,
+    esquemaCredencialExperto,
+    { method: "POST", body: JSON.stringify({ motivo }) },
+  );
+}
+
+export function listarComentariosValoracionesPendientes(): Promise<
+  ComentarioPendiente[]
+> {
+  return solicitar(
+    "/administracion/valoraciones/pendientes",
+    z.array(esquemaComentarioPendiente),
+  );
+}
+
+export function listarDisputasCompletadoPendientes(): Promise<
+  DisputaCompletadoPendiente[]
+> {
+  return solicitar(
+    "/administracion/valoraciones/disputas",
+    z.array(esquemaDisputaCompletadoPendiente),
+  );
+}
+
+export function decidirComentarioValoracion(
+  valoracionId: string,
+  aprobado: boolean,
+) {
+  return solicitar(
+    `/administracion/valoraciones/${valoracionId}/comentario`,
+    esquemaDecisionComentario,
+    { method: "PATCH", body: JSON.stringify({ aprobado }) },
+  );
+}
+
+export function decidirDisputaCompletado(
+  coincidenciaId: string,
+  trabajoCompletado: boolean,
+) {
+  return solicitar(
+    `/administracion/valoraciones/disputas/${coincidenciaId}`,
+    esquemaDecisionDisputa,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ trabajo_completado: trabajoCompletado }),
+    },
   );
 }

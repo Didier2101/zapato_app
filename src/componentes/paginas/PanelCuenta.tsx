@@ -34,7 +34,7 @@ const secciones: Record<"empresa" | "experto", Seccion[]> = {
     { titulo: "Servicios y agenda", descripcion: "Administra tus tarifas, disponibilidad e intereses recibidos.", icono: CalendarDays, href: "/expertos/servicios" },
     { titulo: "Oportunidades", descripcion: "Consulta las necesidades compatibles con tu experiencia.", icono: ClipboardList, href: "/expertos/oportunidades" },
     { titulo: "Mis capacitaciones", descripcion: "Revisa los cursos y tu avance de formación.", icono: BookOpen, href: "/expertos/cursos" },
-    { titulo: "Valoraciones", descripcion: "Puntuaciones y comentarios de consultorías finalizadas.", icono: Star },
+    { titulo: "Valoraciones", descripcion: "Puntuaciones y comentarios de consultorías finalizadas.", icono: Star, href: "/expertos/valoraciones" },
     { titulo: "Mi cuenta", descripcion: "Correo, contraseña y solicitud de desactivación.", icono: Settings, href: "/expertos/cuenta" },
     { titulo: "Mis pagos", descripcion: "Consulta tus pagos cuando esté disponible la gestión de cobros.", icono: CreditCard },
     { titulo: "Mis facturas", descripcion: "Consulta tus facturas cuando esté disponible la facturación.", icono: FileText },

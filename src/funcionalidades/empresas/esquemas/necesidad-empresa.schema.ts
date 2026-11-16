@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { esquemaEstimacionEmpresa } from "@/funcionalidades/comercial/esquemas";
+import { esquemaResumenCalificaciones } from "@/funcionalidades/valoraciones.schema";
 
 export const esquemaCrearNecesidadEmpresa = z
   .object({
@@ -75,6 +76,7 @@ export const esquemaNecesidadEmpresa = z.object({
   requiere_tarjeta_profesional: z.boolean(),
   presupuesto_minimo: z.union([z.number(), z.string()]).nullable(),
   presupuesto_maximo: z.union([z.number(), z.string()]).nullable(),
+  busqueda_expertos_en: z.string().nullable(),
   creado_en: z.string(),
   cantidad_coincidencias: z.number().int().min(0),
 });
@@ -100,6 +102,12 @@ export const esquemaCoincidenciaEmpresa = z.object({
   ]).nullable(),
   estimacion: esquemaEstimacionEmpresa.nullable(),
   seleccionada: z.boolean(),
+  servicio_completado: z.boolean(),
+  calificar_desde: z.string().nullable(),
+  calificacion_habilitada: z.boolean(),
+  estado_disputa: z.enum(["pendiente", "aceptada", "rechazada"]).nullable(),
+  valoracion_realizada: z.boolean(),
+  calificaciones: esquemaResumenCalificaciones,
 });
 
 export const esquemaSeleccionCoincidencia = z.object({

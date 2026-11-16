@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
+import type { ReactNode } from "react";
 import { criterioActivoToast as toast } from "@/componentes/notificaciones/CriterioActivoToast";
 import { useCriterioActivoSwal } from "@/componentes/notificaciones/CriterioActivoSwal";
 import type { UsuarioSesion } from "@/funcionalidades/autenticacion/esquemas/autenticacion.schema";
@@ -19,8 +20,17 @@ type EstadoSesion =
   | { tipo: "autenticada"; usuario: UsuarioSesion }
   | { tipo: "error" };
 
-export function AccionesCuenta({ tipo = "empresa" }: { tipo?: "empresa" | "experto" }) {
+export function AccionesCuenta({
+  tipo = "empresa",
+  mostrarTextoSiempre = false,
+  contenidoIntermedio,
+}: {
+  tipo?: "empresa" | "experto";
+  mostrarTextoSiempre?: boolean;
+  contenidoIntermedio?: ReactNode;
+}) {
   const esExperto = tipo === "experto";
+  const claseContenedor = contenidoIntermedio ? "flex flex-col items-stretch gap-4" : "flex flex-wrap items-center gap-3";
   const router = useRouter();
   const confirmar = useCriterioActivoSwal();
   const salidaPendiente = useRef(false);
@@ -72,16 +82,19 @@ export function AccionesCuenta({ tipo = "empresa" }: { tipo?: "empresa" | "exper
   }
 
   if (sesion.tipo === "cargando") {
-    return (
+    const indicador = (
       <span
         aria-label="Verificando sesión"
         className={`inline-flex h-10 w-24 animate-pulse rounded-md ${esExperto ? "bg-brand-gray-50" : "bg-slate-200"}`}
       />
     );
+    return contenidoIntermedio
+      ? <div className={claseContenedor}>{indicador}{contenidoIntermedio}</div>
+      : indicador;
   }
 
   if (sesion.tipo === "anonima") {
-    return (
+    const enlaceAcceso = (
       <Link
         className={esExperto
           ? "rounded-lg bg-brand-navy px-4 py-2.5 font-semibold text-brand-white transition hover:bg-brand-amber hover:text-brand-navy"
@@ -91,10 +104,13 @@ export function AccionesCuenta({ tipo = "empresa" }: { tipo?: "empresa" | "exper
         Ingresar
       </Link>
     );
+    return contenidoIntermedio
+      ? <div className={claseContenedor}>{enlaceAcceso}{contenidoIntermedio}</div>
+      : enlaceAcceso;
   }
 
   if (sesion.tipo === "error") {
-    return (
+    const estadoError = (
       <span
         className={`max-w-48 text-xs ${esExperto ? "text-brand-navy" : "text-red-700"}`}
         role="status"
@@ -102,16 +118,22 @@ export function AccionesCuenta({ tipo = "empresa" }: { tipo?: "empresa" | "exper
         No se pudo verificar la sesión
       </span>
     );
+    return contenidoIntermedio
+      ? <div className={claseContenedor}>{estadoError}{contenidoIntermedio}</div>
+      : estadoError;
   }
 
+  const nombreCompleto = sesion.usuario.nombre_completo?.trim();
+
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className={claseContenedor}>
       <span
-        className={`max-w-48 truncate text-sm font-semibold ${esExperto ? "text-brand-navy" : "text-slate-900"}`}
+        className={`${mostrarTextoSiempre ? "max-w-full break-words" : "max-w-48 truncate"} ${nombreCompleto ? "capitalize" : "normal-case"} text-sm font-semibold ${esExperto ? "text-brand-navy" : "text-slate-900"}`}
         title={sesion.usuario.correo}
       >
-        {sesion.usuario.nombre_completo?.trim() || sesion.usuario.correo}
+        {nombreCompleto || sesion.usuario.correo}
       </span>
+      {contenidoIntermedio}
       <button
         className={esExperto
           ? "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-transparent bg-brand-white px-4 text-sm font-semibold text-brand-navy transition hover:border-brand-amber hover:text-brand-amber disabled:cursor-wait disabled:opacity-60"
@@ -121,7 +143,7 @@ export function AccionesCuenta({ tipo = "empresa" }: { tipo?: "empresa" | "exper
         disabled={saliendo}
       >
         <LogOut aria-hidden="true" size={18} />
-        <span className="max-lg:sr-only">{saliendo ? "Saliendo..." : "Salir"}</span>
+        <span className={mostrarTextoSiempre ? undefined : "max-lg:sr-only"}>{saliendo ? "Saliendo..." : "Salir"}</span>
       </button>
     </div>
   );

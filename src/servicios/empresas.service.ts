@@ -24,6 +24,11 @@ import {
   esquemaUsuarioSesion,
   type UsuarioSesion,
 } from "@/funcionalidades/autenticacion/esquemas/autenticacion.schema";
+import {
+  esquemaCrearValoracion,
+  esquemaValoracionCreada,
+  type CrearValoracion,
+} from "@/funcionalidades/valoraciones.schema";
 import { ErrorApi } from "@/servicios/expertos.service";
 
 const URL_API = process.env.NEXT_PUBLIC_API_URL ?? "/api/v1";
@@ -240,6 +245,31 @@ export async function publicarNecesidadEmpresa(
   return resultado.data;
 }
 
+export async function buscarExpertosNecesidadEmpresa(
+  necesidadId: string,
+): Promise<NecesidadEmpresa> {
+  let respuesta: Response;
+  try {
+    respuesta = await fetch(
+      `${URL_API}/empresas/necesidades/${necesidadId}/buscar-expertos`,
+      { method: "POST", credentials: "include" },
+    );
+  } catch {
+    throw new ErrorApi("No fue posible conectar con el servidor.");
+  }
+  if (!respuesta.ok) {
+    throw await errorDeRespuesta(
+      respuesta,
+      "No se pudo buscar expertos para esta necesidad.",
+    );
+  }
+  const resultado = esquemaNecesidadEmpresa.safeParse(await respuesta.json());
+  if (!resultado.success) {
+    throw new ErrorApi("El servidor respondió con un formato inesperado.");
+  }
+  return resultado.data;
+}
+
 export async function actualizarNecesidadEmpresa(
   necesidadId: string,
   datos: CrearNecesidadEmpresa,
@@ -380,6 +410,68 @@ export async function seleccionarCoincidenciaEmpresa(
   const resultado = esquemaSeleccionCoincidencia.safeParse(
     await respuesta.json(),
   );
+  if (!resultado.success) {
+    throw new ErrorApi("El servidor respondió con un formato inesperado.");
+  }
+  return resultado.data;
+}
+
+export async function completarTrabajoEmpresa(
+  necesidadId: string,
+): Promise<NecesidadEmpresa> {
+  let respuesta: Response;
+  try {
+    respuesta = await fetch(
+      `${URL_API}/empresas/necesidades/${necesidadId}/completar`,
+      { method: "POST", credentials: "include" },
+    );
+  } catch {
+    throw new ErrorApi("No fue posible conectar con el servidor.");
+  }
+  if (!respuesta.ok) {
+    throw await errorDeRespuesta(
+      respuesta,
+      "No se pudo marcar el trabajo como completado.",
+    );
+  }
+  const resultado = esquemaNecesidadEmpresa.safeParse(await respuesta.json());
+  if (!resultado.success) {
+    throw new ErrorApi("El servidor respondió con un formato inesperado.");
+  }
+  return resultado.data;
+}
+
+export async function calificarExpertoEmpresa(
+  necesidadId: string,
+  datos: CrearValoracion,
+): Promise<{ id: string; comentario_estado: string; creado_en: string }> {
+  const validacion = esquemaCrearValoracion.safeParse(datos);
+  if (!validacion.success) {
+    throw new ErrorApi(
+      validacion.error.issues[0]?.message ?? "Revisa las estrellas de la calificación.",
+    );
+  }
+  let respuesta: Response;
+  try {
+    respuesta = await fetch(
+      `${URL_API}/empresas/necesidades/${necesidadId}/valoraciones`,
+      {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(validacion.data),
+      },
+    );
+  } catch {
+    throw new ErrorApi("No fue posible conectar con el servidor.");
+  }
+  if (!respuesta.ok) {
+    throw await errorDeRespuesta(
+      respuesta,
+      "No se pudo enviar la calificación.",
+    );
+  }
+  const resultado = esquemaValoracionCreada.safeParse(await respuesta.json());
   if (!resultado.success) {
     throw new ErrorApi("El servidor respondió con un formato inesperado.");
   }

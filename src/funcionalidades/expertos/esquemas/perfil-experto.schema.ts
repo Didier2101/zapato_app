@@ -1,5 +1,20 @@
 import { z } from "zod";
 
+export const esquemaCredencialExperto = z.object({
+  id: z.uuid(),
+  tipo: z.string(),
+  nombre_documento: z.string().nullable(),
+  estado: z.string(),
+  institucion: z.string().nullable(),
+  nivel_academico: z.string().nullable(),
+  anio_graduacion: z.number().nullable(),
+  emitida_el: z.iso.date().nullable(),
+  vence_el: z.iso.date().nullable(),
+  observacion_revision: z.string().nullable(),
+});
+
+export type CredencialExperto = z.infer<typeof esquemaCredencialExperto>;
+
 export const esquemaPerfilExperto = z.object({
   perfil_id: z.uuid(),
   usuario_id: z.uuid(),
@@ -32,14 +47,7 @@ export const esquemaPerfilExperto = z.object({
   requiere_tarjeta_profesional: z.boolean(),
   estado_verificacion: z.enum(["borrador", "pendiente", "verificado", "rechazado"]),
   cuenta_activa: z.boolean(),
-  documentos: z.array(
-    z.object({
-      id: z.uuid(),
-      tipo: z.string(),
-      nombre_documento: z.string().nullable(),
-      estado: z.string(),
-    }),
-  ),
+  documentos: z.array(esquemaCredencialExperto),
 });
 
 export type PerfilExperto = z.infer<typeof esquemaPerfilExperto>;

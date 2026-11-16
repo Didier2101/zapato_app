@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Check, Pencil, Power, X } from "lucide-react";
+import { Check, Pencil, Power, Search, X } from "lucide-react";
 import { FormularioNecesidadEmpresa } from "@/componentes/empresas/FormularioNecesidadEmpresa";
 import { useCriterioActivoSwal } from "@/componentes/notificaciones/CriterioActivoSwal";
 import type {
@@ -13,15 +13,21 @@ import type {
 import { consultarSesion } from "@/servicios/autenticacion.service";
 import {
   cancelarSeleccionNecesidadEmpresa,
+  buscarExpertosNecesidadEmpresa,
   cambiarEstadoNecesidadEmpresa,
   consultarCoincidenciasEmpresa,
   consultarNecesidadEmpresa,
   seleccionarCoincidenciaEmpresa,
+  completarTrabajoEmpresa,
+  calificarExpertoEmpresa,
 } from "@/servicios/empresas.service";
 import { ErrorApi } from "@/servicios/expertos.service";
 import { DesgloseEmpresa } from "@/componentes/comercial/DesgloseEstimacion";
 import { dineroCOP } from "@/funcionalidades/comercial/esquemas";
 import { mostrarNumero } from "@/funcionalidades/comercial/formato-numero";
+import { FormularioCalificacionExperto } from "@/componentes/empresas/FormularioCalificacionExperto";
+import { EstrellasValoracion } from "@/componentes/valoraciones/EstrellasValoracion";
+import type { CrearValoracion } from "@/funcionalidades/valoraciones.schema";
 
 function mostrarError(error: unknown): string {
   return error instanceof ErrorApi
@@ -53,6 +59,10 @@ function PanelCoincidencias({
   seleccionando,
   activa,
   tieneSeleccion,
+  guardandoAccion,
+  guardandoValoracion,
+  onCompletar,
+  onCalificar,
   onSeleccionar,
   onCancelar,
 }: {
@@ -60,6 +70,10 @@ function PanelCoincidencias({
   seleccionando: string | null;
   activa: boolean;
   tieneSeleccion: boolean;
+  guardandoAccion: boolean;
+  guardandoValoracion: boolean;
+  onCompletar: () => void;
+  onCalificar: (id: string, datos: Omit<CrearValoracion, "coincidencia_id">) => void;
   onSeleccionar: (id: string) => void;
   onCancelar: () => void;
 }) {
@@ -151,19 +165,80 @@ function PanelCoincidencias({
 
           <DesgloseEmpresa estimacion={coincidencia.estimacion} />
 
+          <section aria-label="Calificaciones del experto" className="mt-5 border-t border-slate-100 pt-4">
+            <EstrellasValoracion
+              cantidad={coincidencia.calificaciones.cantidad}
+              puntuacion={coincidencia.calificaciones.promedio}
+            />
+            {coincidencia.calificaciones.porcentaje_recontratacion !== null && (
+              <p className="mt-2 text-sm text-slate-600">
+                Empresas que volverían a contratar:{" "}
+                {Math.round(coincidencia.calificaciones.porcentaje_recontratacion)}%
+              </p>
+            )}
+            {coincidencia.calificaciones.resenas.map((resena, indiceResena) => (
+              <blockquote className="mt-3 rounded-lg border border-slate-100 p-3 text-sm text-slate-700" key={`${resena.creado_en}-${indiceResena}`}>
+                <p>“{resena.comentario}”</p>
+                <footer className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                  <span>Empresa verificada</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{new Intl.DateTimeFormat("es-CO", { dateStyle: "medium" }).format(new Date(resena.creado_en))}</span>
+                </footer>
+              </blockquote>
+            ))}
+          </section>
+
           {coincidencia.seleccionada ? (
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm font-semibold text-emerald-800">
-                La identidad del especialista sigue protegida.
+                {coincidencia.servicio_completado
+                  ? "Trabajo marcado como completado."
+                  : "La identidad del especialista sigue protegida."}
               </p>
-              <button
-                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-red-200 bg-white px-3 text-sm font-semibold text-red-700 hover:bg-red-50"
-                aria-label="Cancelar selección"
-                onClick={onCancelar}
-                type="button"
-              >
-                <X aria-hidden="true" size={18} /><span className="max-lg:sr-only">Cancelar selección</span>
-              </button>
+              {!coincidencia.servicio_completado && (
+                <>
+                  <button
+                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-brand-amber bg-blue-700 px-3 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
+                    disabled={guardandoAccion}
+                    onClick={onCompletar}
+                    type="button"
+                  >
+                    {guardandoAccion ? "Guardando..." : "Marcar trabajo completado"}
+                  </button>
+                  <button
+                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-red-200 bg-white px-3 text-sm font-semibold text-red-700 hover:bg-red-50"
+                    aria-label="Cancelar selección"
+                    disabled={guardandoAccion}
+                    onClick={onCancelar}
+                    type="button"
+                  >
+                    <X aria-hidden="true" size={18} /><span className="max-lg:sr-only">Cancelar selección</span>
+                  </button>
+                </>
+              )}
+              {coincidencia.estado_disputa === "pendiente" && (
+                <p className="w-full text-sm text-amber-800" role="status">
+                  El experto reportó que el trabajo no terminó; la calificación está pausada hasta la revisión administrativa.
+                </p>
+              )}
+              {coincidencia.servicio_completado && !coincidencia.valoracion_realizada && coincidencia.estado_disputa !== "pendiente" && !coincidencia.calificacion_habilitada && coincidencia.calificar_desde && (
+                <p className="w-full text-sm text-slate-600" role="status">
+                  Podrás calificar desde {mostrarFechaHora(coincidencia.calificar_desde)}. El experto cuenta con 7 días desde la finalización para reportar un desacuerdo.
+                </p>
+              )}
+              {coincidencia.servicio_completado && !coincidencia.valoracion_realizada && coincidencia.estado_disputa !== "pendiente" && coincidencia.calificacion_habilitada && (
+                <div className="w-full">
+                  <FormularioCalificacionExperto
+                    guardando={guardandoValoracion}
+                    onEnviar={(datos) => onCalificar(coincidencia.coincidencia_id, datos)}
+                  />
+                </div>
+              )}
+              {coincidencia.valoracion_realizada && (
+                <p className="w-full text-sm text-emerald-800" role="status">
+                  Gracias, ya enviaste la calificación de este trabajo.
+                </p>
+              )}
             </div>
           ) : (
             <button
@@ -200,7 +275,9 @@ export function DetalleNecesidadEmpresa({ necesidadId }: { necesidadId: string }
   const [cargando, setCargando] = useState(true);
   const [editando, setEditando] = useState(false);
   const [guardandoAccion, setGuardandoAccion] = useState(false);
+  const [buscandoExpertos, setBuscandoExpertos] = useState(false);
   const [seleccionando, setSeleccionando] = useState<string | null>(null);
+  const [guardandoValoracion, setGuardandoValoracion] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [mensaje, setMensaje] = useState<string | null>(null);
 
@@ -311,6 +388,59 @@ export function DetalleNecesidadEmpresa({ necesidadId }: { necesidadId: string }
     }
   }
 
+  async function enviarCalificacion(
+    coincidenciaId: string,
+    datos: Omit<CrearValoracion, "coincidencia_id">,
+  ) {
+    setError(null);
+    setMensaje(null);
+    setGuardandoValoracion(true);
+    try {
+      await calificarExpertoEmpresa(necesidadId, {
+        ...datos,
+        coincidencia_id: coincidenciaId,
+      });
+      setMensaje("Calificación enviada. El promedio ya fue actualizado.");
+      try {
+        await cargarDetalle();
+      } catch (fallo: unknown) {
+        setError(
+          `La calificación se guardó, pero no se pudo actualizar la vista: ${mostrarError(fallo)}`,
+        );
+      }
+    } catch (fallo: unknown) {
+      setError(mostrarError(fallo));
+    } finally {
+      setGuardandoValoracion(false);
+    }
+  }
+
+  async function buscarExpertos() {
+    setError(null);
+    setMensaje(null);
+    setBuscandoExpertos(true);
+    try {
+      const actualizada = await buscarExpertosNecesidadEmpresa(necesidadId);
+      setNecesidad(actualizada);
+      setMensaje(
+        actualizada.cantidad_coincidencias > 0
+          ? `La búsqueda encontró ${actualizada.cantidad_coincidencias} experto(s) compatible(s).`
+          : "La búsqueda terminó sin encontrar perfiles compatibles. Revisa los requisitos, la ciudad, las fechas y el presupuesto.",
+      );
+      try {
+        await cargarDetalle();
+      } catch (fallo: unknown) {
+        setError(
+          `La búsqueda se realizó, pero no se pudo actualizar la lista: ${mostrarError(fallo)}`,
+        );
+      }
+    } catch (fallo: unknown) {
+      setError(mostrarError(fallo));
+    } finally {
+      setBuscandoExpertos(false);
+    }
+  }
+
   if (cargando) {
     return (
       <main className="mx-auto max-w-6xl px-6 py-16 text-slate-600" aria-live="polite">
@@ -374,7 +504,9 @@ export function DetalleNecesidadEmpresa({ necesidadId }: { necesidadId: string }
             void cargarDetalle().catch((fallo: unknown) =>
               setError(mostrarError(fallo)),
             );
-            setMensaje("Necesidad actualizada y candidatos recalculados.");
+            setMensaje(
+              "Necesidad actualizada. Busca expertos para consultar candidatos con estos nuevos requisitos.",
+            );
           }}
         />
       ) : (
@@ -507,34 +639,71 @@ export function DetalleNecesidadEmpresa({ necesidadId }: { necesidadId: string }
           </section>
 
           <section className="mt-7 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-            <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <h2 className="text-2xl font-semibold text-slate-950">
-                  Especialistas compatibles
+                  Buscar expertos
                 </h2>
                 <p className="mt-1 text-sm text-slate-600">
-                  Opciones anónimas; la identidad y los datos de contacto siguen
-                  protegidos.
+                  La búsqueda no se ejecuta al publicar la necesidad. Al buscar,
+                  verás opciones anónimas y sus datos de contacto seguirán protegidos.
                 </p>
               </div>
-              <span className="text-sm text-slate-500">
-                {coincidencias.length} opción(es) visibles
-              </span>
+              <div className="flex flex-wrap items-center gap-3">
+                {necesidad.busqueda_expertos_en !== null && (
+                  <span className="text-sm text-slate-500">
+                    {coincidencias.length} opción(es) compatibles
+                  </span>
+                )}
+                {!seleccionada && (
+                  <button
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-blue-700 px-5 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
+                    disabled={!activa || guardandoAccion || buscandoExpertos}
+                    onClick={() => void buscarExpertos()}
+                    type="button"
+                  >
+                    <Search aria-hidden="true" size={18} />
+                    {buscandoExpertos
+                      ? "Buscando expertos..."
+                      : necesidad.busqueda_expertos_en
+                        ? "Buscar de nuevo"
+                        : "Buscar expertos"}
+                  </button>
+                )}
+              </div>
             </div>
-            <PanelCoincidencias
-              activa={activa}
-              coincidencias={coincidencias}
-              onCancelar={() =>
-                void ejecutarAccion(
-                  () => cancelarSeleccionNecesidadEmpresa(necesidad.id),
-                  "Se cancelará tu selección y volverán a habilitarse las opciones. ¿Continuar?",
-                  "Selección cancelada. Ya puedes editar la necesidad o elegir otra opción.",
-                )
-              }
-              onSeleccionar={(id) => void elegirEspecialista(id)}
-              seleccionando={seleccionando}
-              tieneSeleccion={seleccionada}
-            />
+            {necesidad.busqueda_expertos_en === null ? (
+              <p className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-600">
+                Presiona «Buscar expertos» cuando quieras consultar perfiles
+                compatibles. La búsqueda está disponible cuando la necesidad
+                está activa.
+              </p>
+            ) : (
+              <PanelCoincidencias
+                activa={activa}
+                coincidencias={coincidencias}
+                onCancelar={() =>
+                  void ejecutarAccion(
+                    () => cancelarSeleccionNecesidadEmpresa(necesidad.id),
+                    "Se cancelará tu selección y volverán a habilitarse las opciones. ¿Continuar?",
+                    "Selección cancelada. Ya puedes editar la necesidad o elegir otra opción.",
+                  )
+                }
+                onCompletar={() =>
+                  void ejecutarAccion(
+                    () => completarTrabajoEmpresa(necesidad.id),
+                    "Confirma que el trabajo seleccionado ya fue realizado. El experto podrá reportar un desacuerdo.",
+                    "Trabajo marcado como completado. Podrás calificar al experto después de 7 días.",
+                  )
+                }
+                onCalificar={(id, datos) => void enviarCalificacion(id, datos)}
+                onSeleccionar={(id) => void elegirEspecialista(id)}
+                guardandoAccion={guardandoAccion}
+                guardandoValoracion={guardandoValoracion}
+                seleccionando={seleccionando}
+                tieneSeleccion={seleccionada}
+              />
+            )}
           </section>
         </>
       )}

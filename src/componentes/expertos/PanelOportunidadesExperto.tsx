@@ -41,8 +41,8 @@ function TarjetaOportunidad({
 }) {
   return (
     <article className="rounded-2xl bg-brand-gray-50 p-5 sm:p-7">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+      <div className="flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:items-start sm:text-left">
+        <div className="min-w-0">
           <span
             className={`rounded-full px-3 py-1 text-xs font-semibold ${
               oportunidad.seleccionada
@@ -54,20 +54,20 @@ function TarjetaOportunidad({
               ? "La empresa mostró interés"
               : "Oportunidad compatible"}
           </span>
-          <h2 className="mt-3 text-xl font-semibold text-brand-navy">
+          <h2 className="mt-3 break-words text-xl font-semibold text-brand-navy">
             {oportunidad.titulo}
           </h2>
         </div>
-        <span className="rounded-full bg-brand-gray-50 px-3 py-1 text-sm font-bold text-brand-navy">
+        <span className="rounded-full bg-brand-gray-50 px-3 py-1 text-center text-sm font-bold text-brand-navy">
           {mostrarNumero(oportunidad.porcentaje)}% compatible
         </span>
       </div>
 
-      <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-brand-navy">
+      <p className="mt-3 whitespace-pre-wrap text-center text-sm leading-6 text-brand-navy sm:text-left">
         {oportunidad.descripcion}
       </p>
 
-      <dl className="mt-5 grid gap-3 text-sm sm:grid-cols-2">
+      <dl className="mt-5 grid gap-3 text-center text-sm sm:grid-cols-2 sm:text-left">
         <div>
           <dt className="font-semibold text-brand-navy">Lugar</dt>
           <dd className="mt-1 text-brand-navy">
@@ -178,14 +178,14 @@ export function PanelOportunidadesExperto() {
   const resultado = error || redireccion ? null : consulta.data?.resultado;
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-5 py-8 sm:px-8 sm:py-12">
-      <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-amber">
+    <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-8 sm:py-12">
+      <p className="text-center text-xs font-bold uppercase tracking-[0.14em] text-brand-amber sm:text-left">
         Mi espacio profesional
       </p>
-      <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-brand-navy sm:text-4xl">
+      <h1 className="mt-3 text-center text-3xl font-semibold tracking-[-0.04em] text-brand-navy sm:text-left sm:text-4xl">
         Oportunidades para ti
       </h1>
-      <p className="mt-3 max-w-3xl leading-7 text-brand-navy">
+      <p className="mx-auto mt-3 max-w-3xl text-center leading-7 text-brand-navy sm:mx-0 sm:text-left">
         Revisa necesidades compatibles con tu experiencia, disponibilidad y
         credenciales. La identidad de las empresas se mantiene protegida.
       </p>
@@ -216,18 +216,14 @@ export function PanelOportunidadesExperto() {
             Aún no puedes recibir oportunidades
           </h2>
           <p className="mt-2 leading-7">{resultado.mensaje}</p>
-          <Link
-            className="mt-4 inline-flex font-semibold text-brand-amber underline"
-            href="/expertos/perfil"
-          >
-            Revisar mi perfil
-          </Link>
-          <Link
-            className="ml-4 mt-4 inline-flex font-semibold text-brand-amber underline"
-            href="/expertos/servicios"
-          >
-            Revisar mi disponibilidad
-          </Link>
+          <div className="mt-4 flex flex-col items-center gap-3 sm:flex-row sm:items-start">
+            <Link className="inline-flex text-center font-semibold text-brand-amber underline" href="/expertos/perfil">
+              Revisar mi perfil
+            </Link>
+            <Link className="inline-flex text-center font-semibold text-brand-amber underline" href="/expertos/servicios">
+              Revisar mi disponibilidad
+            </Link>
+          </div>
         </section>
       )}
 

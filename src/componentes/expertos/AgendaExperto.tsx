@@ -38,9 +38,9 @@ export function AgendaExperto() {
     .sort((a, b) => (a.fecha_inicio ?? "9999").localeCompare(b.fecha_inicio ?? "9999"));
 
   return (
-    <section className="rounded-2xl bg-brand-gray-50 p-6 sm:p-8">
-      <h2 className="text-2xl font-semibold text-brand-navy">Intereses recibidos</h2>
-      <p className="mt-2 text-sm leading-6 text-brand-navy">
+    <section className="rounded-2xl bg-brand-gray-50 p-4 sm:p-8">
+      <h2 className="text-center text-2xl font-semibold text-brand-navy sm:text-left">Intereses recibidos</h2>
+      <p className="mt-2 text-center text-sm leading-6 text-brand-navy sm:text-left">
         Aquí aparecen las oportunidades compatibles en las que una empresa mostró interés. Son fechas y lugares propuestos, no capacitaciones ni servicios confirmados. La lista depende de tu disponibilidad y los filtros actuales, y no es un historial completo. La dirección y los datos de contacto permanecen reservados.
       </p>
       {!resultado.habilitado ? (
@@ -58,15 +58,15 @@ export function AgendaExperto() {
             <li key={oportunidad.necesidad_id} className="rounded-xl bg-brand-white p-5">
               <span className="rounded-full bg-brand-gray-50 px-3 py-1 text-xs font-semibold text-brand-amber">Interés pendiente · No confirmado</span>
               <h3 className="mt-3 text-lg font-semibold capitalize text-brand-navy">{oportunidad.titulo}</h3>
-              <p className="mt-3 flex items-center gap-2 text-sm text-brand-navy">
-                <CalendarClock aria-hidden="true" size={17} />
+              <p className="mt-3 flex min-w-0 flex-wrap items-center justify-center gap-2 text-center text-sm text-brand-navy sm:justify-start sm:text-left">
+                <CalendarClock aria-hidden="true" className="shrink-0" size={17} />
                 {mostrarFecha(oportunidad.fecha_inicio)}
                 {" · "}
                 {oportunidad.hora_inicio ? oportunidad.hora_inicio.slice(0, 5) : "Horario por definir"}
                 {oportunidad.hora_inicio && oportunidad.hora_fin && ` a ${oportunidad.hora_fin.slice(0, 5)}`}
               </p>
-              <p className="mt-2 flex items-center gap-2 text-sm text-brand-navy">
-                <MapPin aria-hidden="true" size={17} /><span className="capitalize">{oportunidad.ciudad || "Lugar por definir"}</span>
+              <p className="mt-2 flex min-w-0 flex-wrap items-center justify-center gap-2 text-center text-sm text-brand-navy sm:justify-start sm:text-left">
+                <MapPin aria-hidden="true" className="shrink-0" size={17} /><span className="capitalize">{oportunidad.ciudad || "Lugar por definir"}</span>
               </p>
               <p className="mt-2 text-sm text-brand-navy">
                 Duración propuesta: {oportunidad.cantidad_duracion && oportunidad.tipo_duracion
@@ -77,7 +77,9 @@ export function AgendaExperto() {
           ))}
         </ul>
       )}
-      <Link href="/expertos/oportunidades" className="mt-6 inline-block text-sm font-semibold text-brand-amber underline">Ver detalle de oportunidades</Link>
+      <div className="mt-6 text-center sm:text-left">
+        <Link href="/expertos/oportunidades" className="inline-block text-sm font-semibold text-brand-amber underline">Ver detalle de oportunidades</Link>
+      </div>
     </section>
   );
 }

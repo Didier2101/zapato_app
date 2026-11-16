@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Pencil, UserRound } from "lucide-react";
+import { UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { criterioActivoToast as toast } from "@/componentes/notificaciones/CriterioActivoToast";
 import { FormularioPerfilExperto } from "@/componentes/expertos/FormularioPerfilExperto";
@@ -151,9 +151,9 @@ export function PanelPerfilExperto() {
   const estado = estados[perfil.estado_verificacion];
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+    <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 sm:py-14">
       <div className="mb-6"><FotoPerfilExperto perfil={perfil} onActualizar={setPerfil} /></div>
-      <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+      <div className="flex flex-col items-center justify-between gap-5 text-center sm:flex-row sm:items-end sm:text-left">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-amber">
             Mi espacio profesional
@@ -165,12 +165,9 @@ export function PanelPerfilExperto() {
           </h1>
           <p className="mt-3 text-brand-navy ">{perfil.correo}</p>
         </div>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap justify-center gap-3 sm:justify-start">
           <Link aria-label="Ver mis datos" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-white px-4 text-sm font-semibold text-brand-navy transition hover:bg-brand-gray-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-amber" href="/expertos/perfil/datos">
             <UserRound aria-hidden="true" size={18} /><span className="max-lg:sr-only">Mis datos</span>
-          </Link>
-          <Link aria-label="Editar perfil" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-navy px-4 text-sm font-semibold text-brand-white transition hover:bg-brand-gray-50 hover:text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-amber" href="/expertos/perfil/editar">
-            <Pencil aria-hidden="true" size={18} /><span className="max-lg:sr-only">Editar perfil</span>
           </Link>
         </div>
       </div>
@@ -179,7 +176,7 @@ export function PanelPerfilExperto() {
         className={`mt-8 rounded-xl p-5 ring-1 ${estado.estilo}`}
         aria-live="polite"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
           <div>
             <h2 className="font-semibold">{estado.titulo}</h2>
             <p className="mt-1 text-sm">{estado.detalle}</p>
@@ -193,8 +190,8 @@ export function PanelPerfilExperto() {
       </section>
 
       {perfil.estado_verificacion === "verificado" && (
-        <section className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-brand-gray-50 p-5">
-          <div>
+        <section className="mt-5 flex flex-col items-center justify-between gap-4 rounded-xl bg-brand-gray-50 p-5 text-center sm:flex-row sm:text-left">
+          <div className="w-full">
             <h2 className="font-semibold text-brand-navy">Siguiente paso: cursos obligatorios</h2>
             <p className="mt-1 text-sm text-brand-navy">
               La formación debe completarse antes de habilitar tu perfil para empresas.
@@ -211,7 +208,7 @@ export function PanelPerfilExperto() {
 
       <div className="mt-6 grid gap-5 lg:grid-cols-[1.4fr_0.8fr]">
         <section className="rounded-2xl bg-brand-gray-50 p-6 sm:p-8">
-          <div className="flex items-start justify-between gap-4">
+          <div className="flex flex-col items-center justify-between gap-4 text-center sm:flex-row sm:items-start sm:text-left">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-navy ">
                 Presentación profesional
@@ -269,6 +266,24 @@ export function PanelPerfilExperto() {
                   .filter(Boolean)
                   .join(" · ") || "Aún no indicada"}
               </p>
+              {perfil.documentos
+                .filter(
+                  (documento) =>
+                    documento.tipo === "estudio_adicional" &&
+                    documento.estado === "verificado",
+                )
+                .map((documento) => (
+                  <p className="mt-2 text-sm text-brand-navy" key={documento.id}>
+                    {[
+                      documento.nivel_academico,
+                      documento.nombre_documento,
+                      documento.institucion,
+                      documento.anio_graduacion,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                ))}
             </section>
           </div>
         </section>
