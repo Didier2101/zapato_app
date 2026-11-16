@@ -45,6 +45,7 @@ export function FotoPerfilExperto({ perfil, onActualizar }: {
         <div>
           <h2 id="foto-perfil-titulo" className="font-semibold text-brand-navy">Foto de perfil *</h2>
           <p className="mt-1 text-sm text-brand-navy">Obligatoria para enviar a revisión. Es privada y no se muestra a empresas.</p>
+          <p className="mt-1 text-sm text-brand-navy">Usa una foto con fondo blanco, traje actual y una presentación profesional.</p>
           {errorFoto && <p role="alert" className="mt-1 text-sm text-brand-navy">No se pudo cargar tu foto. Inténtalo de nuevo más tarde.</p>}
           {perfil.correo.endsWith("@example.test") && (
             <p className="mt-1 text-xs text-brand-navy">En perfiles demo, la imagen es ilustrativa y no representa al experto ficticio.</p>
@@ -52,9 +53,15 @@ export function FotoPerfilExperto({ perfil, onActualizar }: {
         </div>
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <label className="text-sm text-brand-navy">
-          <span className="sr-only">Seleccionar foto de perfil</span>
-          <input accept="image/jpeg,image/png,image/webp" className="max-w-full text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-brand-gray-50 file:px-3 file:py-2 file:font-semibold" type="file" onChange={(evento) => setArchivo(evento.target.files?.[0] ?? null)} />
+        <label className="relative inline-flex min-h-12 cursor-pointer items-center justify-center rounded-lg border border-brand-amber bg-brand-white px-4 text-sm font-semibold text-brand-navy transition hover:bg-brand-gray-50 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-amber">
+          <span>{archivo?.name ?? "Seleccionar foto"}</span>
+          <input
+            accept="image/jpeg,image/png,image/webp"
+            aria-label="Seleccionar foto de perfil"
+            className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+            type="file"
+            onChange={(evento) => setArchivo(evento.target.files?.[0] ?? null)}
+          />
         </label>
         <button aria-label={perfil.tiene_foto ? "Cambiar foto" : "Subir foto"} className="inline-flex min-h-12 items-center gap-2 rounded-lg border border-brand-amber bg-brand-navy px-3 text-sm font-semibold text-brand-white transition hover:bg-brand-gray-50 hover:text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-amber disabled:opacity-50" disabled={!archivo || cargando} onClick={() => void subir()} type="button">
           <Upload aria-hidden="true" size={17} /><span className="max-lg:sr-only">{cargando ? "Subiendo..." : perfil.tiene_foto ? "Cambiar foto" : "Subir foto"}</span>
