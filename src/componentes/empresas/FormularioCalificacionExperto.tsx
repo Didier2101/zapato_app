@@ -52,7 +52,7 @@ export function FormularioCalificacionExperto({
   }
 
   return (
-    <form className="mt-5 grid gap-5 rounded-xl border border-slate-200 p-4 sm:p-5" onSubmit={enviar}>
+    <form className="mt-5 grid gap-5 rounded-xl bg-brand-gray-50 p-4 sm:p-5" onSubmit={enviar}>
       <h4 className="text-base font-semibold text-slate-900">
         Califica el trabajo
       </h4>
@@ -80,7 +80,7 @@ export function FormularioCalificacionExperto({
               className={`min-h-10 rounded-lg border px-4 text-sm font-semibold ${
                 volveriaAContratar === valor
                   ? "border-brand-amber bg-brand-navy text-white"
-                  : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                  : "border-brand-amber bg-brand-white text-brand-navy hover:bg-brand-gray-50"
               }`}
               key={String(valor)}
               onClick={() => setVolveriaAContratar(valor)}
@@ -108,7 +108,7 @@ export function FormularioCalificacionExperto({
 
       {error && <p className="text-sm text-red-700" role="alert">{error}</p>}
       <button
-        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-wait disabled:opacity-60 sm:justify-self-start"
+        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-navy px-4 text-sm font-semibold text-brand-white hover:bg-brand-gray-50 hover:text-brand-navy disabled:cursor-wait disabled:opacity-60 sm:justify-self-start"
         disabled={guardando}
         type="submit"
       >

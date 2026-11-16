@@ -79,7 +79,7 @@ export function PanelNecesidadesAdmin() {
   return (
     <main className="mx-auto w-full max-w-[1600px] px-5 py-8 sm:px-8 sm:py-10">
       <header className="max-w-3xl">
-        <p className="text-sm font-semibold text-blue-700">Gestión de demanda</p>
+        <p className="text-sm font-semibold text-brand-amber">Gestión de demanda</p>
         <h1 className="mt-2 text-4xl font-semibold tracking-[-0.04em] text-slate-950">
           Necesidades y candidatos
         </h1>
@@ -104,12 +104,12 @@ export function PanelNecesidadesAdmin() {
       )}
 
       <div className="mt-8 grid items-start gap-6 xl:grid-cols-[minmax(19rem,0.8fr)_minmax(0,1.5fr)]">
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+        <section className="rounded-2xl bg-brand-gray-50 p-5 sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-xl font-semibold text-slate-950">
               Necesidades
             </h2>
-            <span className="rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-600">
+            <span className="rounded-full bg-brand-white px-3 py-1 text-sm text-slate-600">
               {cargandoNecesidades ? "…" : necesidades.length}
             </span>
           </div>
@@ -130,8 +130,8 @@ export function PanelNecesidadesAdmin() {
                       aria-pressed={activa}
                       className={`w-full rounded-xl border p-4 text-left transition ${
                         activa
-                          ? "border-blue-300 bg-blue-50 ring-2 ring-blue-100"
-                          : "border-slate-200 hover:border-blue-200 hover:bg-slate-50"
+                          ? "bg-brand-white ring-2 ring-brand-amber"
+                          : "bg-brand-gray-50 hover:bg-brand-white"
                       }`}
                       onClick={() => setSeleccionada(necesidad.id)}
                       type="button"
@@ -140,7 +140,7 @@ export function PanelNecesidadesAdmin() {
                         {necesidad.titulo}
                       </span>
                       {necesidad.sin_ver && (
-                        <span className="mt-1 inline-block rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-800">Sin ver</span>
+                        <span className="mt-1 inline-block rounded-full bg-brand-white px-2 py-0.5 text-xs font-semibold text-brand-amber">Sin ver</span>
                       )}
                       <span className="mt-1 block text-sm text-slate-600">
                         {necesidad.empresa}
@@ -162,7 +162,7 @@ export function PanelNecesidadesAdmin() {
           )}
         </section>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
+        <section className="rounded-2xl bg-brand-gray-50 p-5 sm:p-7">
           {!necesidadActiva ? (
             <p className="text-slate-600">
               Selecciona una necesidad para revisar sus detalles y candidatos.
@@ -271,7 +271,7 @@ export function PanelNecesidadesAdmin() {
                       ];
                       return (
                       <li
-                        className="rounded-xl border border-slate-200 p-5"
+                        className="rounded-xl bg-brand-white p-5"
                         key={coincidencia.codigo_experto}
                       >
                         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -286,7 +286,7 @@ export function PanelNecesidadesAdmin() {
                             </p>
                           </div>
                           <div className="text-right">
-                            <p className="text-2xl font-bold text-blue-700">
+                            <p className="text-2xl font-bold text-brand-amber">
                               {mostrarNumero(coincidencia.porcentaje)}%
                             </p>
                             <p className="text-xs text-slate-500">
@@ -306,7 +306,7 @@ export function PanelNecesidadesAdmin() {
                               <h4 className="text-sm font-semibold text-slate-900">{grupo.titulo}</h4>
                               <ul className="mt-2 flex flex-wrap gap-2">
                                 {grupo.valores.map((valor, indice) => (
-                                  <li className="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-700 capitalize" key={`${valor}-${indice}`}>{valor}</li>
+                                  <li className="rounded-full bg-brand-gray-50 px-3 py-1 text-xs text-brand-navy capitalize" key={`${valor}-${indice}`}>{valor}</li>
                                 ))}
                               </ul>
                             </section>
@@ -318,8 +318,8 @@ export function PanelNecesidadesAdmin() {
                             </section>
                           )}
                         </div>
-                        <div className="mt-4 rounded-lg border border-blue-100 bg-blue-50 p-4">
-                          <p className="text-xs font-semibold uppercase tracking-wide text-blue-800">Valor base del servicio</p>
+                        <div className="mt-4 rounded-lg bg-brand-gray-50 p-4">
+                          <p className="text-xs font-semibold uppercase tracking-wide text-brand-amber">Valor base del servicio</p>
                           <p className="mt-1 text-lg font-bold text-slate-950">{tarifa.total}</p>
                           {tarifa.detalle && <p className="mt-1 text-sm text-slate-700">{tarifa.detalle}</p>}
                         </div>

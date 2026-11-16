@@ -37,7 +37,7 @@ type ValoresFormulario = {
 };
 
 const claseEntrada =
-  "min-h-12 w-full rounded-lg border border-slate-200 bg-white px-3 text-slate-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100";
+  "min-h-12 w-full rounded-lg bg-brand-gray-50 px-3 text-brand-navy outline-none transition focus:ring-2 focus:ring-brand-amber";
 
 function valoresIniciales(necesidad?: NecesidadEmpresa): ValoresFormulario {
   return {
@@ -184,7 +184,7 @@ export function FormularioNecesidadEmpresa({
   return (
     <div className="mx-auto w-full max-w-4xl px-5 py-10 sm:px-8 sm:py-14">
       <Link
-        className="text-sm font-semibold text-blue-700 underline underline-offset-2"
+        className="text-sm font-semibold text-brand-amber underline underline-offset-2"
         href={
           necesidad
             ? `/empresas/necesidades/${necesidad.id}`
@@ -194,7 +194,7 @@ export function FormularioNecesidadEmpresa({
         {necesidad ? "Volver al detalle" : "Volver a mis necesidades"}
       </Link>
       <header className="mt-5">
-        <p className="text-sm font-semibold text-blue-700">
+        <p className="text-sm font-semibold text-brand-amber">
           Gestión de necesidades
         </p>
         <h1 className="mt-2 text-4xl font-semibold tracking-[-0.04em] text-slate-950">
@@ -217,7 +217,7 @@ export function FormularioNecesidadEmpresa({
       )}
 
       <form
-        className="mt-8 grid gap-5 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8"
+        className="mt-8 grid gap-5 rounded-2xl bg-brand-gray-50 p-6 sm:p-8"
         noValidate
         onSubmit={handleSubmit(guardar)}
       >
@@ -245,7 +245,7 @@ export function FormularioNecesidadEmpresa({
           {errors.descripcion && <span className="text-sm font-normal text-red-700" role="alert">{errors.descripcion.message}</span>}
         </label>
 
-        <div className="grid gap-5 rounded-xl border border-blue-100 bg-blue-50/50 p-4 sm:grid-cols-2">
+        <div className="grid gap-5 rounded-xl bg-brand-white p-4 sm:grid-cols-2">
           <label className="grid gap-2 text-sm font-semibold text-slate-700">
             Fecha de inicio *
             <input
@@ -352,7 +352,7 @@ export function FormularioNecesidadEmpresa({
           </label>
           <label className="flex items-center gap-3 self-end pb-3 text-sm font-semibold text-slate-700">
             <input
-              className="h-4 w-4 accent-blue-700"
+              className="h-4 w-4 accent-amber-600"
               type="checkbox"
               {...register("requiere_tarjeta_profesional")}
             />
@@ -380,7 +380,7 @@ export function FormularioNecesidadEmpresa({
         <p className="text-xs text-slate-600">El presupuesto total incluye honorarios, cargo de plataforma e IVA estimado sobre el cargo. Se usa para filtrar candidatos.</p>
 
         <button
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-blue-700 px-5 font-semibold text-white transition hover:bg-blue-800 disabled:cursor-wait disabled:opacity-60"
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-navy px-5 font-semibold text-brand-white transition hover:bg-brand-gray-50 hover:text-brand-navy disabled:cursor-wait disabled:opacity-60"
           disabled={isSubmitting}
           type="submit"
         >

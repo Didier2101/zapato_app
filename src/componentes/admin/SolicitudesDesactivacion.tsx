@@ -43,11 +43,11 @@ export function SolicitudesDesactivacion() {
           <button type="button" aria-label="Reintentar consulta" className="mt-3 inline-flex gap-2 font-semibold underline" onClick={() => void consulta.refetch()}><RefreshCw aria-hidden="true" size={17} /><span className="max-lg:sr-only">Reintentar</span></button>
         </div>
       ) : consulta.data.length === 0 ? (
-        <p className="mt-6 rounded-xl border border-slate-200 bg-white p-5 text-slate-600">No hay solicitudes pendientes.</p>
+        <p className="mt-6 rounded-xl bg-brand-gray-50 p-5 text-slate-600">No hay solicitudes pendientes.</p>
       ) : (
         <ul className="mt-6 grid gap-4">
           {consulta.data.map((solicitud) => (
-            <li key={solicitud.id} className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5">
+            <li key={solicitud.id} className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-brand-gray-50 p-5">
               <div>
                 <p className="font-semibold capitalize">{[solicitud.nombres, solicitud.apellidos].filter(Boolean).join(" ") || "Experto sin nombre"}</p>
                 <p className="text-sm text-slate-600">{solicitud.correo}</p>
@@ -56,7 +56,7 @@ export function SolicitudesDesactivacion() {
                 {solicitud.detalle_motivo && <p className="mt-1 whitespace-pre-wrap break-words text-sm text-slate-600">{solicitud.detalle_motivo}</p>}
               </div>
               <div className="flex gap-2">
-                <button type="button" disabled={procesando !== null} onClick={() => void decidir(solicitud.id, "rechazar")} aria-label={`Rechazar solicitud de ${solicitud.correo}`} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 px-4 font-semibold text-slate-700 disabled:opacity-60"><X aria-hidden="true" size={18} /><span className="max-lg:sr-only">Rechazar</span></button>
+                <button type="button" disabled={procesando !== null} onClick={() => void decidir(solicitud.id, "rechazar")} aria-label={`Rechazar solicitud de ${solicitud.correo}`} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-brand-amber bg-brand-white px-4 font-semibold text-brand-navy disabled:opacity-60"><X aria-hidden="true" size={18} /><span className="max-lg:sr-only">Rechazar</span></button>
                 <button type="button" disabled={procesando !== null} onClick={() => void decidir(solicitud.id, "aprobar")} aria-label={`Desactivar cuenta de ${solicitud.correo}`} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-red-700 px-4 font-semibold text-white disabled:opacity-60"><Check aria-hidden="true" size={18} /><span className="max-lg:sr-only">Desactivar</span></button>
               </div>
             </li>

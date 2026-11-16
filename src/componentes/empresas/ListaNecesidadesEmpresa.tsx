@@ -69,14 +69,14 @@ export function ListaNecesidadesEmpresa() {
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
       <Link
-        className="text-sm font-semibold text-blue-700 underline underline-offset-2"
+        className="text-sm font-semibold text-brand-amber underline underline-offset-2"
         href="/empresas"
       >
         Volver al espacio empresarial
       </Link>
       <header className="mt-5 flex flex-wrap items-end justify-between gap-5">
         <div>
-          <p className="text-sm font-semibold text-blue-700">
+          <p className="text-sm font-semibold text-brand-amber">
             Gestión de demanda
           </p>
           <h1 className="mt-2 text-4xl font-semibold tracking-[-0.04em] text-slate-950">
@@ -88,7 +88,7 @@ export function ListaNecesidadesEmpresa() {
           </p>
         </div>
         <Link
-          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-blue-700 px-5 text-sm font-semibold text-white transition hover:bg-blue-800"
+          className="inline-flex min-h-11 items-center justify-center rounded-lg border border-brand-amber bg-brand-navy px-5 text-sm font-semibold text-brand-white transition hover:bg-brand-gray-50 hover:text-brand-navy"
           href="/empresas/necesidades/nueva"
         >
           Crear necesidad
@@ -105,7 +105,7 @@ export function ListaNecesidadesEmpresa() {
       )}
 
       {!error && (necesidades.length === 0 ? (
-        <section className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
+        <section className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-brand-gray-50 p-8 text-center">
           <h2 className="text-xl font-semibold text-slate-950">
             Aún no has publicado necesidades
           </h2>
@@ -114,7 +114,7 @@ export function ListaNecesidadesEmpresa() {
             especialista que requiere tu empresa.
           </p>
           <Link
-            className="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg bg-blue-700 px-5 text-sm font-semibold text-white"
+            className="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg border border-brand-amber bg-brand-navy px-5 text-sm font-semibold text-brand-white transition hover:bg-brand-gray-50 hover:text-brand-navy"
             href="/empresas/necesidades/nueva"
           >
             Publicar primera necesidad
@@ -142,7 +142,7 @@ export function ListaNecesidadesEmpresa() {
                   {elementos.map((necesidad) => (
                     <li key={necesidad.id}>
                       <Link
-                        className="block h-full rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-blue-300 hover:shadow-sm"
+                        className="block h-full rounded-2xl bg-brand-gray-50 p-5 transition hover:shadow-sm"
                         href={`/empresas/necesidades/${necesidad.id}`}
                       >
                         <div className="flex items-start justify-between gap-3">
@@ -153,7 +153,7 @@ export function ListaNecesidadesEmpresa() {
                             className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${
                               necesidad.estado === "publicada"
                                 ? "bg-emerald-50 text-emerald-800"
-                                : "bg-slate-100 text-slate-600"
+                                : "bg-brand-gray-50 text-brand-navy"
                             }`}
                           >
                             {necesidad.estado === "publicada"
@@ -173,7 +173,7 @@ export function ListaNecesidadesEmpresa() {
                               }`
                             : "Fecha pendiente"}
                         </p>
-                        <p className="mt-3 text-xs font-medium text-blue-700">
+                        <p className="mt-3 text-xs font-medium text-brand-amber">
                           {necesidad.busqueda_expertos_en === null
                             ? "Búsqueda pendiente · Ver detalle"
                             : `${necesidad.cantidad_coincidencias} especialistas compatibles · Ver detalle`}

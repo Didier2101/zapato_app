@@ -99,7 +99,7 @@ function PanelCoincidencias({
           className={`rounded-xl border p-5 ${
             coincidencia.seleccionada
               ? "border-emerald-300 bg-emerald-50"
-              : "border-slate-200 bg-white"
+              : "border-slate-200 bg-brand-gray-50"
           }`}
           key={coincidencia.coincidencia_id}
         >
@@ -123,7 +123,7 @@ function PanelCoincidencias({
                 </p>
               )}
             </div>
-            <span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-bold text-blue-700">
+            <span className="rounded-full bg-brand-white px-3 py-1 text-sm font-bold text-brand-navy">
               {mostrarNumero(coincidencia.porcentaje)}% compatible
             </span>
           </div>
@@ -140,7 +140,7 @@ function PanelCoincidencias({
                 <h4 className="text-sm font-semibold text-slate-900">{grupo.titulo}</h4>
                 <ul className="mt-2 flex flex-wrap gap-2">
                   {grupo.valores.map((valor, indiceValor) => (
-                    <li className="rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-700 capitalize" key={`${valor}-${indiceValor}`}>{valor}</li>
+                    <li className="rounded-full bg-brand-white px-2.5 py-1 text-xs text-brand-navy capitalize" key={`${valor}-${indiceValor}`}>{valor}</li>
                   ))}
                 </ul>
               </section>
@@ -198,7 +198,7 @@ function PanelCoincidencias({
               {!coincidencia.servicio_completado && (
                 <>
                   <button
-                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-brand-amber bg-blue-700 px-3 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
+                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-navy px-3 text-sm font-semibold text-brand-white hover:bg-brand-gray-50 hover:text-brand-navy disabled:opacity-60"
                     disabled={guardandoAccion}
                     onClick={onCompletar}
                     type="button"
@@ -242,7 +242,7 @@ function PanelCoincidencias({
             </div>
           ) : (
             <button
-              className="mt-4 inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-4 inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-navy px-4 text-sm font-semibold text-brand-white transition hover:bg-brand-gray-50 hover:text-brand-navy disabled:cursor-not-allowed disabled:opacity-50"
               disabled={!activa || tieneSeleccion || seleccionando !== null}
               aria-label={seleccionando === coincidencia.coincidencia_id ? "Registrando selección" : activa ? "Elegir este especialista" : "Activa la necesidad para seleccionar"}
               onClick={() => onSeleccionar(coincidencia.coincidencia_id)}
@@ -456,7 +456,7 @@ export function DetalleNecesidadEmpresa({ necesidadId }: { necesidadId: string }
           {error ?? "No se encontró esta necesidad."}
         </p>
         <Link
-          className="mt-5 inline-flex font-semibold text-blue-700 underline"
+          className="mt-5 inline-flex font-semibold text-brand-amber underline"
           href="/empresas/necesidades"
         >
           Volver a mis necesidades
@@ -477,7 +477,7 @@ export function DetalleNecesidadEmpresa({ necesidadId }: { necesidadId: string }
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
       <Link
-        className="text-sm font-semibold text-blue-700 underline underline-offset-2"
+        className="text-sm font-semibold text-brand-amber underline underline-offset-2"
         href="/empresas/necesidades"
       >
         Volver al listado
@@ -513,7 +513,7 @@ export function DetalleNecesidadEmpresa({ necesidadId }: { necesidadId: string }
         <>
           <header className="mt-5 flex flex-wrap items-start justify-between gap-5">
             <div className="max-w-3xl">
-              <p className="text-sm font-semibold text-blue-700">
+              <p className="text-sm font-semibold text-brand-amber">
                 Detalle de necesidad · {activa ? "Publicada" : "Desactivada"}
               </p>
               <h1 className="mt-2 text-4xl font-semibold tracking-[-0.04em] text-slate-950">
@@ -525,7 +525,7 @@ export function DetalleNecesidadEmpresa({ necesidadId }: { necesidadId: string }
             </div>
             <div className="flex flex-wrap gap-2">
               <button
-                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-white px-4 text-sm font-semibold text-brand-navy hover:bg-brand-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={guardandoAccion || seleccionada}
                 onClick={() => setEditando(true)}
                 type="button"
@@ -566,7 +566,7 @@ export function DetalleNecesidadEmpresa({ necesidadId }: { necesidadId: string }
             </p>
           )}
 
-          <section className="mt-7 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+          <section className="mt-7 rounded-2xl bg-brand-gray-50 p-6 sm:p-8">
             <h2 className="text-xl font-semibold text-slate-950">
               Tu necesidad: descripción y alcance
             </h2>
@@ -638,7 +638,7 @@ export function DetalleNecesidadEmpresa({ necesidadId }: { necesidadId: string }
             </div>
           </section>
 
-          <section className="mt-7 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+          <section className="mt-7 rounded-2xl bg-brand-gray-50 p-6 sm:p-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <h2 className="text-2xl font-semibold text-slate-950">
@@ -657,7 +657,7 @@ export function DetalleNecesidadEmpresa({ necesidadId }: { necesidadId: string }
                 )}
                 {!seleccionada && (
                   <button
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-blue-700 px-5 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-navy px-5 text-sm font-semibold text-brand-white transition hover:bg-brand-gray-50 hover:text-brand-navy disabled:cursor-not-allowed disabled:opacity-50"
                     disabled={!activa || guardandoAccion || buscandoExpertos}
                     onClick={() => void buscarExpertos()}
                     type="button"
@@ -673,7 +673,7 @@ export function DetalleNecesidadEmpresa({ necesidadId }: { necesidadId: string }
               </div>
             </div>
             {necesidad.busqueda_expertos_en === null ? (
-              <p className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-600">
+              <p className="mt-5 rounded-xl bg-brand-gray-50 p-4 text-sm leading-6 text-slate-600">
                 Presiona «Buscar expertos» cuando quieras consultar perfiles
                 compatibles. La búsqueda está disponible cuando la necesidad
                 está activa.

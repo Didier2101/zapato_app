@@ -153,7 +153,7 @@ export function DetalleSeguimientoExperto() {
   return (
     <main className="mx-auto w-full max-w-[1500px] px-5 py-8 sm:px-8 sm:py-10">
       <Link
-        className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-blue-700 hover:underline"
+        className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-brand-amber hover:underline"
         href="/admin/revisiones"
       >
         <ArrowLeft aria-hidden="true" className="inline" size={17} /> Volver a revisión de expertos
@@ -165,7 +165,7 @@ export function DetalleSeguimientoExperto() {
           <img alt={`Foto de ${nombre || "experto"}`} className="h-24 w-24 shrink-0 rounded-full object-cover sm:h-32 sm:w-32" onError={() => setErrorFoto(true)} src={`${process.env.NEXT_PUBLIC_API_URL ?? "/api/v1"}/administracion/expertos/${experto.perfil_id}/foto`} />
         )}
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-blue-700">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-amber">
             Expediente / {experto.perfil_id}
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-slate-950 sm:text-4xl">
@@ -178,12 +178,12 @@ export function DetalleSeguimientoExperto() {
           )}
           <p className="mt-1 text-slate-600">{experto.titulo_profesional || "Perfil profesional por completar"}</p>
         </div>
-        <span className="rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-800">
+        <span className="rounded-full bg-brand-gray-50 px-4 py-2 text-sm font-semibold text-brand-navy">
           {estadoPrincipal}
         </span>
       </header>
 
-      <section className="mt-7 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7" aria-label="Progreso del experto">
+      <section className="mt-7 rounded-2xl bg-brand-gray-50 p-5 sm:p-7" aria-label="Progreso del experto">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-semibold text-slate-950">Progreso del experto</h2>
@@ -194,7 +194,7 @@ export function DetalleSeguimientoExperto() {
               )}
             </p>
           </div>
-          <span className="text-lg font-bold text-blue-800">
+          <span className="text-lg font-bold text-brand-amber">
             {experto.progreso.porcentaje}%
           </span>
         </div>
@@ -207,7 +207,7 @@ export function DetalleSeguimientoExperto() {
           aria-valuenow={experto.progreso.porcentaje}
         >
           <div
-            className="h-full rounded-full bg-blue-700 transition-[width]"
+            className="h-full rounded-full bg-brand-amber transition-[width]"
             style={{ width: `${experto.progreso.porcentaje}%` }}
           />
         </div>
@@ -220,7 +220,7 @@ export function DetalleSeguimientoExperto() {
                     ? "bg-emerald-100 text-emerald-800"
                     : paso.estado === "rechazado"
                       ? "bg-red-100 text-red-800"
-                      : "bg-slate-100 text-slate-600"
+                      : "bg-brand-white text-brand-navy"
                 }`}
                 aria-hidden="true"
               >
@@ -240,7 +240,7 @@ export function DetalleSeguimientoExperto() {
 
       <div className="mt-6 grid items-start gap-6 xl:grid-cols-[1.25fr_0.85fr]">
         <div className="grid gap-6">
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
+          <section className="rounded-2xl bg-brand-gray-50 p-5 sm:p-7">
             <h2 className="text-lg font-semibold text-slate-950">Datos personales y profesionales</h2>
             <dl className="mt-5 grid gap-x-6 gap-y-4 sm:grid-cols-2">
               <div>
@@ -304,7 +304,7 @@ export function DetalleSeguimientoExperto() {
             </dl>
           </section>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
+          <section className="rounded-2xl bg-brand-gray-50 p-5 sm:p-7">
             <h2 className="text-lg font-semibold text-slate-950">Cursos obligatorios</h2>
             <ul className="mt-4 grid gap-3">
               {experto.cursos.map((curso) => (
@@ -328,7 +328,7 @@ export function DetalleSeguimientoExperto() {
                 </li>
               ))}
               {experto.cursos.length === 0 && (
-                <li className="rounded-lg bg-slate-50 p-4 text-sm text-slate-600">
+                <li className="rounded-lg bg-brand-white p-4 text-sm text-slate-600">
                   Aún no hay cursos obligatorios publicados.
                 </li>
               )}
@@ -337,11 +337,11 @@ export function DetalleSeguimientoExperto() {
         </div>
 
         <aside className="grid gap-6">
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
+          <section className="rounded-2xl bg-brand-gray-50 p-5 sm:p-7">
             <h2 className="text-lg font-semibold text-slate-950">Documentos PDF</h2>
             <ul className="mt-4 grid gap-3">
               {experto.documentos.map((documento) => (
-                <li className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-slate-50 p-3" key={documento.id}>
+                <li className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-brand-white p-3" key={documento.id}>
                   <span>
                     <span className="block text-sm font-medium text-slate-800">
                       {documento.nombre_documento || documento.tipo.replaceAll("_", " ")}
@@ -367,7 +367,7 @@ export function DetalleSeguimientoExperto() {
                     )}
                   </span>
                   <a
-                    className="text-sm font-semibold text-blue-700 underline"
+                    className="text-sm font-semibold text-brand-amber underline"
                     href={urlDescargaCredencial(documento.id)}
                   >
                     Descargar PDF
@@ -379,7 +379,7 @@ export function DetalleSeguimientoExperto() {
                         <label className="grid gap-1 text-xs font-semibold text-slate-700">
                           Motivo de rechazo (mínimo 10 caracteres)
                           <textarea
-                            className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal text-slate-900"
+                            className="rounded-lg bg-brand-white px-3 py-2 text-sm font-normal text-brand-navy outline-none focus:ring-2 focus:ring-brand-amber"
                             maxLength={1000}
                             onChange={(evento) => setMotivosCredenciales((actuales) => ({
                               ...actuales,
@@ -418,7 +418,7 @@ export function DetalleSeguimientoExperto() {
           </section>
 
           {experto.estado_verificacion === "pendiente" && (
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
+            <section className="rounded-2xl bg-brand-gray-50 p-5 sm:p-7">
               <h2 className="text-lg font-semibold text-slate-950">Decisión administrativa</h2>
               <p className="mt-2 text-sm leading-6 text-slate-600">
                 Al admitirlo se desbloquearán los cursos obligatorios. Solo será
@@ -427,7 +427,7 @@ export function DetalleSeguimientoExperto() {
               <label className="mt-5 grid gap-2 text-sm font-semibold text-slate-700">
                 Motivo de devolución (mínimo 10 caracteres)
                 <textarea
-                  className="rounded-lg border border-slate-300 px-3 py-2 font-normal text-slate-900"
+                  className="rounded-lg bg-brand-white px-3 py-2 font-normal text-brand-navy outline-none focus:ring-2 focus:ring-brand-amber"
                   rows={3}
                   maxLength={1000}
                   value={motivo}
@@ -444,7 +444,7 @@ export function DetalleSeguimientoExperto() {
                   <RotateCcw aria-hidden="true" size={18} /><span className="max-lg:sr-only">Devolver para correcciones</span>
                 </button>
                 <button
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-navy px-4 text-sm font-semibold text-brand-white hover:bg-brand-white hover:text-brand-navy disabled:opacity-50"
                   type="button"
                   disabled={procesando}
                   onClick={() => void decidir(true)}

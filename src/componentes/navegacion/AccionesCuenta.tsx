@@ -98,7 +98,7 @@ export function AccionesCuenta({
       <Link
         className={esExperto
           ? "rounded-lg bg-brand-navy px-4 py-2.5 font-semibold text-brand-white transition hover:bg-brand-amber hover:text-brand-navy"
-          : "rounded-lg bg-blue-700 px-4 py-2.5 font-semibold text-white transition hover:bg-blue-800"}
+          : "rounded-lg border border-brand-amber bg-brand-navy px-4 py-2.5 font-semibold text-brand-white transition hover:bg-brand-gray-50 hover:text-brand-navy"}
         href="/acceso"
       >
         Ingresar
@@ -137,7 +137,7 @@ export function AccionesCuenta({
       <button
         className={esExperto
           ? "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-transparent bg-brand-white px-4 text-sm font-semibold text-brand-navy transition hover:border-brand-amber hover:text-brand-amber disabled:cursor-wait disabled:opacity-60"
-          : "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700 disabled:cursor-wait disabled:opacity-60"}
+          : "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-navy px-4 text-sm font-semibold text-brand-white transition hover:bg-brand-gray-50 hover:text-brand-navy disabled:cursor-wait disabled:opacity-60"}
         type="button"
         onClick={salir}
         disabled={saliendo}

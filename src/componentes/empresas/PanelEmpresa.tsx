@@ -102,7 +102,7 @@ export function PanelEmpresa() {
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
       <header className="max-w-3xl">
-        <p className="text-sm font-semibold text-blue-700">Espacio empresarial</p>
+        <p className="text-sm font-semibold text-brand-amber">Espacio empresarial</p>
         <h1 className="mt-2 text-4xl font-semibold tracking-[-0.04em] text-slate-950">
           Bienvenido a tu plataforma
         </h1>
@@ -112,7 +112,7 @@ export function PanelEmpresa() {
         </p>
       </header>
 
-      <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+      <section className="mt-8 rounded-2xl bg-brand-gray-50 p-6 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-sm font-medium text-emerald-700">Perfil completo</p>
@@ -124,7 +124,7 @@ export function PanelEmpresa() {
             </p>
           </div>
           <button
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700"
+            className="inline-flex items-center gap-2 rounded-lg border border-brand-amber bg-brand-white px-4 py-2 text-sm font-semibold text-brand-navy transition hover:bg-brand-gray-50"
             onClick={() => setEditando(true)}
             type="button"
           >
@@ -133,16 +133,16 @@ export function PanelEmpresa() {
         </div>
       </section>
 
-      <section className="mt-6 grid gap-5 rounded-2xl bg-slate-950 p-6 text-white sm:grid-cols-[1fr_auto] sm:items-center sm:p-8">
+      <section className="mt-6 grid gap-5 rounded-2xl bg-brand-gray-50 p-6 text-brand-navy sm:grid-cols-[1fr_auto] sm:items-center sm:p-8">
         <div>
           <h2 className="text-2xl font-semibold">¿Qué reto técnico necesitas resolver?</h2>
-          <p className="mt-2 max-w-2xl leading-6 text-slate-300">
+          <p className="mt-2 max-w-2xl leading-6 text-slate-600">
             Describe el problema, los requisitos indispensables y el presupuesto.
             La búsqueda de expertos será presencial en {perfil.ciudad}.
           </p>
         </div>
         <Link
-          className="inline-flex min-h-12 items-center justify-center rounded-lg bg-blue-500 px-5 font-semibold text-white transition hover:bg-blue-400"
+          className="inline-flex min-h-12 items-center justify-center rounded-lg border border-brand-amber bg-brand-navy px-5 font-semibold text-brand-white transition hover:bg-brand-gray-50 hover:text-brand-navy"
           href="/empresas/necesidades"
         >
           Publicar o ver necesidades

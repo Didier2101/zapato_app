@@ -19,7 +19,7 @@ import { ErrorApi } from "@/servicios/expertos.service";
 type DatosPerfil = z.infer<typeof esquemaDatosPerfilEmpresa>;
 
 const claseEntrada =
-  "min-h-12 w-full rounded-lg border border-slate-200 bg-white px-3 font-normal text-slate-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 aria-[invalid=true]:border-red-600";
+  "min-h-12 w-full rounded-lg bg-brand-gray-50 px-3 font-normal text-brand-navy outline-none transition focus:ring-2 focus:ring-brand-amber aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-300";
 
 const sectoresEmpresa = [
   "Alimentos y bebidas",
@@ -145,7 +145,7 @@ export function FormularioPerfilEmpresa({
   }
 
   return (
-    <section className="mx-auto w-full max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 sm:p-9">
+    <section className="mx-auto w-full max-w-3xl rounded-2xl bg-brand-gray-50 p-6 sm:p-9">
       <p className="text-sm font-medium text-slate-500">Perfil de empresa</p>
       <h2 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-slate-950">
         Completa los datos de tu empresa
@@ -187,7 +187,7 @@ export function FormularioPerfilEmpresa({
           {campo("telefono_contacto", "Teléfono de contacto", { type: "tel" })}
         </div>
 
-        <p className="rounded-lg bg-blue-50 p-4 text-sm leading-6 text-blue-900">
+        <p className="rounded-lg bg-brand-white p-4 text-sm leading-6 text-brand-navy">
           La ciudad se utilizará para recomendar expertos locales. La dirección
           y los datos de contacto de tu empresa son privados y no se mostrarán
           en las recomendaciones.
@@ -211,14 +211,14 @@ export function FormularioPerfilEmpresa({
         )}
 
         <button
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60"
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-navy px-5 font-semibold text-brand-white transition hover:bg-brand-gray-50 hover:text-brand-navy disabled:cursor-wait disabled:opacity-60"
           disabled={isSubmitting || guardandoBorrador}
           type="submit"
         >
           <Save aria-hidden="true" size={18} /><span className="max-lg:sr-only">{isSubmitting ? "Guardando perfil..." : "Completar perfil"}</span>
         </button>
         <button
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 px-5 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700 disabled:cursor-wait disabled:opacity-60"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-white px-5 text-sm font-semibold text-brand-navy transition hover:bg-brand-gray-50 disabled:cursor-wait disabled:opacity-60"
           disabled={isSubmitting || guardandoBorrador}
           onClick={() => void guardarBorrador()}
           type="button"

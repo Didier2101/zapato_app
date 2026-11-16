@@ -6,7 +6,11 @@ import { LogOut } from "lucide-react";
 import { useCriterioActivoSwal } from "@/componentes/notificaciones/CriterioActivoSwal";
 import { cerrarSesion } from "@/servicios/autenticacion.service";
 
-export function BotonCerrarSesion() {
+export function BotonCerrarSesion({
+  mostrarTextoSiempre = false,
+}: {
+  mostrarTextoSiempre?: boolean;
+}) {
   const router = useRouter();
   const confirmar = useCriterioActivoSwal();
   const salidaPendiente = useRef(false);
@@ -40,13 +44,15 @@ export function BotonCerrarSesion() {
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
       <button
-        className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700 disabled:cursor-wait disabled:opacity-60"
+        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-navy px-4 text-sm font-semibold text-brand-white transition hover:bg-brand-gray-50 hover:text-brand-navy disabled:cursor-wait disabled:opacity-60"
         type="button"
         onClick={salir}
         disabled={cargando}
       >
         <LogOut aria-hidden="true" size={18} />
-        <span className="max-lg:sr-only">{cargando ? "Saliendo..." : "Cerrar sesión"}</span>
+        <span className={mostrarTextoSiempre ? undefined : "max-lg:sr-only"}>
+          {cargando ? "Saliendo..." : "Cerrar sesión"}
+        </span>
       </button>
       {error && <span className="text-sm text-red-700" role="alert">{error}</span>}
     </span>

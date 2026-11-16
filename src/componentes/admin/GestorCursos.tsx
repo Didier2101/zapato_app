@@ -255,7 +255,7 @@ export function GestorCursos() {
 
   return (
     <main className="mx-auto w-full max-w-[1500px] px-5 py-8 sm:px-8 sm:py-10">
-      <p className="text-xs font-bold uppercase tracking-[0.14em] text-blue-700">
+      <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-amber">
         Operaciones / Formación
       </p>
       <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
@@ -270,7 +270,7 @@ export function GestorCursos() {
           </p>
         </div>
         <button
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-blue-700 px-5 text-sm font-semibold text-white transition hover:bg-blue-800"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-navy px-5 text-sm font-semibold text-brand-white transition hover:bg-brand-gray-50 hover:text-brand-navy"
           type="button"
           onClick={nuevoCurso}
         >
@@ -292,7 +292,7 @@ export function GestorCursos() {
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-semibold text-slate-950">Catálogo</h2>
             <button
-              className="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 underline"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-brand-amber underline"
               type="button"
               onClick={() => void cargarCursos()}
               disabled={cargando}
@@ -302,15 +302,15 @@ export function GestorCursos() {
           </div>
           {cargando && <p role="status" className="text-sm text-slate-600">Cargando cursos...</p>}
           {!cargando && cursos.length === 0 && (
-            <div className="rounded-xl border border-dashed border-slate-300 bg-white p-7 text-sm text-slate-600">
+            <div className="rounded-xl border border-dashed border-slate-300 bg-brand-gray-50 p-7 text-sm text-slate-600">
               Aún no hay cursos. Crea un borrador para comenzar.
             </div>
           )}
           {cursos.map((curso) => (
-            <article className="rounded-xl border border-slate-200 bg-white p-5" key={curso.id}>
+            <article className="rounded-xl bg-brand-gray-50 p-5" key={curso.id}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <span className={`rounded-full px-3 py-1 text-xs font-semibold ${curso.estado === "publicado" ? "bg-emerald-50 text-emerald-800" : "bg-slate-100 text-slate-700"}`}>
+                  <span className={`rounded-full px-3 py-1 text-xs font-semibold ${curso.estado === "publicado" ? "bg-emerald-50 text-emerald-800" : "bg-brand-white text-brand-navy"}`}>
                     {curso.estado === "publicado" ? "Publicado · obligatorio" : "Borrador"}
                   </span>
                   <h3 className="mt-3 text-lg font-semibold text-slate-950">{curso.titulo}</h3>
@@ -323,14 +323,14 @@ export function GestorCursos() {
                   {curso.estado === "borrador" ? (
                     <>
                       <button
-                        className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                        className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-white px-3 text-sm font-semibold text-brand-navy hover:bg-brand-gray-50"
                         type="button"
                         onClick={() => editarCurso(curso)}
                       >
                         <Pencil aria-hidden="true" size={17} /><span className="max-lg:sr-only">Editar</span>
                       </button>
                       <button
-                        className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg bg-blue-700 px-3 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
+                        className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-navy px-3 text-sm font-semibold text-brand-white hover:bg-brand-gray-50 hover:text-brand-navy disabled:opacity-50"
                         type="button"
                         disabled={procesando}
                         onClick={() => void publicarExistente(curso)}
@@ -341,7 +341,7 @@ export function GestorCursos() {
                   ) : (
                     <>
                     <button
-                      className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                      className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-white px-3 text-sm font-semibold text-brand-navy hover:bg-brand-gray-50"
                       type="button"
                       aria-label={`Ver curso ${curso.titulo}`}
                       onClick={() => editarCurso(curso)}
@@ -364,7 +364,7 @@ export function GestorCursos() {
           ))}
         </section>
 
-        <form className="grid gap-5 rounded-xl border border-slate-200 bg-white p-5 sm:p-6" noValidate onSubmit={handleSubmit(guardar)}>
+        <form className="grid gap-5 rounded-xl bg-brand-gray-50 p-5 sm:p-6" noValidate onSubmit={handleSubmit(guardar)}>
           <div>
             <h2 className="text-lg font-semibold text-slate-950">
               {cursoId ? "Editar curso" : "Nuevo curso"}
@@ -374,7 +374,7 @@ export function GestorCursos() {
               Modificar el contenido de un borrador con avances guardados reinicia esos avances.
             </p>
           </div>
-          <aside className="rounded-lg border border-blue-100 bg-blue-50 p-4 text-sm text-blue-950">
+          <aside className="rounded-lg bg-brand-white p-4 text-sm text-brand-navy">
             <p className="font-semibold">Ideas para cursos comunes</p>
             <ul className="mt-2 grid gap-1 leading-6">
               <li>Metodología de consultoría, alcance y entregables.</li>
@@ -385,7 +385,7 @@ export function GestorCursos() {
           <label className="grid gap-2 text-sm font-semibold text-slate-700">
             Título
             <input
-              className="min-h-11 rounded-lg border border-slate-300 px-3 font-normal text-slate-900"
+              className="min-h-11 rounded-lg bg-brand-gray-50 px-3 font-normal text-brand-navy outline-none focus:ring-2 focus:ring-brand-amber"
               required
               minLength={3}
               maxLength={160}
@@ -398,7 +398,7 @@ export function GestorCursos() {
           <label className="grid gap-2 text-sm font-semibold text-slate-700">
             Descripción
             <textarea
-              className="rounded-lg border border-slate-300 px-3 py-2 font-normal text-slate-900"
+              className="rounded-lg bg-brand-gray-50 px-3 py-2 font-normal text-brand-navy outline-none focus:ring-2 focus:ring-brand-amber"
               required
               minLength={10}
               maxLength={2000}
@@ -414,7 +414,7 @@ export function GestorCursos() {
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-bold text-slate-800">Lecciones</h3>
               <button
-                className="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 underline"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-brand-amber underline"
                 type="button"
                 disabled={bloqueado || camposLecciones.length >= 30}
                 onClick={() => agregarLeccion({ titulo: "", contenido: "" })}
@@ -426,7 +426,7 @@ export function GestorCursos() {
               <fieldset className="grid gap-2 rounded-lg border border-slate-200 p-3" key={camposLecciones[indice]?.id}>
                 <legend className="px-1 text-xs font-semibold text-slate-500">Lección {indice + 1}</legend>
                 <input
-                  className="min-h-10 rounded-md border border-slate-300 px-3 text-sm"
+                  className="min-h-10 rounded-md bg-brand-gray-50 px-3 text-sm text-brand-navy outline-none focus:ring-2 focus:ring-brand-amber"
                   placeholder="Título de la lección"
                   required
                   minLength={2}
@@ -437,7 +437,7 @@ export function GestorCursos() {
                 />
                 {errors.lecciones?.[indice]?.titulo && <span className="text-sm text-red-700" role="alert">{errors.lecciones[indice]?.titulo?.message}</span>}
                 <textarea
-                  className="rounded-md border border-slate-300 px-3 py-2 text-sm"
+                  className="rounded-md bg-brand-gray-50 px-3 py-2 text-sm text-brand-navy outline-none focus:ring-2 focus:ring-brand-amber"
                   placeholder="Contenido de la lección"
                   required
                   minLength={10}
@@ -451,7 +451,7 @@ export function GestorCursos() {
                 <label className="grid gap-1 text-xs font-semibold text-slate-700">
                   Enlace de YouTube (opcional)
                   <input
-                    className="min-h-10 rounded-md border border-slate-300 px-3 text-sm font-normal"
+                    className="min-h-10 rounded-md bg-brand-gray-50 px-3 text-sm font-normal text-brand-navy outline-none focus:ring-2 focus:ring-brand-amber"
                     type="url"
                     maxLength={500}
                     placeholder="https://www.youtube.com/watch?v=..."
@@ -488,7 +488,7 @@ export function GestorCursos() {
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-bold text-slate-800">Evaluación</h3>
               <button
-                className="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 underline"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-brand-amber underline"
                 type="button"
                 disabled={bloqueado || borrador.preguntas.length >= 50}
                 onClick={() => agregarPregunta({ pregunta: "", opciones: ["", ""], respuesta_correcta: 0 })}
@@ -501,7 +501,7 @@ export function GestorCursos() {
               <fieldset className="grid gap-2 rounded-lg border border-slate-200 p-3" key={camposPreguntas[indice]?.id}>
                 <legend className="px-1 text-xs font-semibold text-slate-500">Pregunta {indice + 1}</legend>
                 <textarea
-                  className="rounded-md border border-slate-300 px-3 py-2 text-sm"
+                  className="rounded-md bg-brand-gray-50 px-3 py-2 text-sm text-brand-navy outline-none focus:ring-2 focus:ring-brand-amber"
                   placeholder="Escribe la pregunta"
                   required
                   minLength={10}
@@ -522,7 +522,7 @@ export function GestorCursos() {
                       onChange={() => setValue(`preguntas.${indice}.respuesta_correcta`, indiceOpcion, { shouldDirty: true, shouldValidate: true })}
                     />
                     <input
-                      className="min-h-9 min-w-0 flex-1 rounded-md border border-slate-300 px-2 text-sm"
+                      className="min-h-9 min-w-0 flex-1 rounded-md bg-brand-gray-50 px-2 text-sm text-brand-navy outline-none focus:ring-2 focus:ring-brand-amber"
                       placeholder={`Opción ${indiceOpcion + 1}${pregunta.respuesta_correcta === indiceOpcion ? " (correcta)" : ""}`}
                       required
                       maxLength={500}
@@ -536,7 +536,7 @@ export function GestorCursos() {
                 ))}
                 <div className="flex gap-3">
                   <button
-                    className="inline-flex items-center gap-2 text-xs font-semibold text-blue-700 underline"
+                    className="inline-flex items-center gap-2 text-xs font-semibold text-brand-amber underline"
                     type="button"
                     disabled={bloqueado || pregunta.opciones.length >= 5}
                     onClick={() => setValue(`preguntas.${indice}.opciones`, [...pregunta.opciones, ""], { shouldDirty: true, shouldValidate: true })}
@@ -559,14 +559,14 @@ export function GestorCursos() {
 
           <div className="flex flex-wrap gap-3 border-t border-slate-100 pt-4">
             <button
-              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-700 disabled:opacity-50"
+              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-white px-4 text-sm font-semibold text-brand-navy disabled:opacity-50"
               type="submit"
               disabled={procesando || bloqueado}
             >
               <Save aria-hidden="true" size={17} /><span className="max-lg:sr-only">Guardar borrador</span>
             </button>
             <button
-              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white disabled:opacity-50"
+              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-navy px-4 text-sm font-semibold text-brand-white hover:bg-brand-gray-50 hover:text-brand-navy disabled:opacity-50"
               type="button"
               disabled={procesando || bloqueado}
               onClick={() => void publicar()}

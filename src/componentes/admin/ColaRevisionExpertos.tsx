@@ -8,9 +8,9 @@ import { listarSeguimientoExpertos } from "@/servicios/administracion.service";
 import { ErrorApi } from "@/servicios/expertos.service";
 
 const estados: Record<FilaSeguimientoExperto["estado"], { etiqueta: string; estilo: string }> = {
-  en_proceso: { etiqueta: "En proceso", estilo: "bg-slate-100 text-slate-700" },
+  en_proceso: { etiqueta: "En proceso", estilo: "bg-brand-gray-50 text-brand-navy" },
   en_revision: { etiqueta: "En revisión", estilo: "bg-amber-50 text-amber-800" },
-  admitido: { etiqueta: "Admitido", estilo: "bg-blue-50 text-blue-800" },
+  admitido: { etiqueta: "Admitido", estilo: "bg-brand-gray-50 text-brand-navy" },
   en_cursos: { etiqueta: "En cursos", estilo: "bg-violet-50 text-violet-800" },
   activo: { etiqueta: "Activo", estilo: "bg-emerald-50 text-emerald-800" },
   requiere_correcciones: { etiqueta: "Requiere correcciones", estilo: "bg-red-50 text-red-800" },
@@ -65,7 +65,7 @@ export function ColaRevisionExpertos({ soloRevision = false }: { soloRevision?: 
 
   return (
     <main className="mx-auto w-full max-w-[1500px] px-5 py-8 sm:px-8 sm:py-10">
-      <p className="text-xs font-bold uppercase tracking-[0.14em] text-blue-700">
+      <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-amber">
         Operaciones / Expertos
       </p>
       <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-[-0.04em] text-slate-950 sm:text-4xl">
@@ -76,7 +76,7 @@ export function ColaRevisionExpertos({ soloRevision = false }: { soloRevision?: 
         datos, documentos y avance detallado.
       </p>
 
-      <section className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white" aria-live="polite">
+      <section className="mt-8 overflow-hidden rounded-2xl bg-brand-gray-50" aria-live="polite">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-7">
           <div>
             <h2 className="text-lg font-semibold text-slate-950">Lista de expertos</h2>
@@ -87,7 +87,7 @@ export function ColaRevisionExpertos({ soloRevision = false }: { soloRevision?: 
             )}
           </div>
           <button
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-wait disabled:opacity-60"
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-brand-amber bg-brand-white px-4 text-sm font-semibold text-brand-navy transition hover:bg-brand-gray-50 disabled:cursor-wait disabled:opacity-60"
             type="button"
             onClick={() => void cargarExpertos()}
             disabled={cargando}
@@ -121,7 +121,7 @@ export function ColaRevisionExpertos({ soloRevision = false }: { soloRevision?: 
         )}
         {!cargando && !error && visibles.length > 0 && (
           <>
-            <div className="hidden grid-cols-[minmax(220px,1.5fr)_minmax(180px,1fr)_minmax(150px,0.8fr)_52px] items-center gap-4 bg-slate-50 px-6 py-3 text-xs font-bold uppercase tracking-wide text-slate-500 md:grid">
+            <div className="hidden grid-cols-[minmax(220px,1.5fr)_minmax(180px,1fr)_minmax(150px,0.8fr)_52px] items-center gap-4 bg-brand-white px-6 py-3 text-xs font-bold uppercase tracking-wide text-slate-500 md:grid">
               <span>Experto</span>
               <span>Perfil</span>
               <span>Estado</span>
@@ -133,7 +133,7 @@ export function ColaRevisionExpertos({ soloRevision = false }: { soloRevision?: 
                 return (
                   <li key={experto.perfil_id}>
                     <Link
-                      className="group grid min-h-[76px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 px-5 py-4 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600 md:grid-cols-[minmax(220px,1.5fr)_minmax(180px,1fr)_minmax(150px,0.8fr)_52px] md:gap-4 md:px-6"
+                      className="group grid min-h-[76px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 px-5 py-4 transition hover:bg-brand-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-amber md:grid-cols-[minmax(220px,1.5fr)_minmax(180px,1fr)_minmax(150px,0.8fr)_52px] md:gap-4 md:px-6"
                       href={`/admin/revisiones/${experto.perfil_id}`}
                       aria-label={`Ver detalle de ${nombreParaFila(experto)}, estado ${estado.etiqueta}`}
                     >
@@ -151,7 +151,7 @@ export function ColaRevisionExpertos({ soloRevision = false }: { soloRevision?: 
                       <span className={`justify-self-start rounded-full px-3 py-1 text-xs font-semibold ${estado.estilo}`}>
                         {estado.etiqueta}
                       </span>
-                      <span className="grid h-9 w-9 place-items-center rounded-full text-xl text-slate-400 transition group-hover:bg-blue-50 group-hover:text-blue-700" aria-hidden="true">
+                      <span className="grid h-9 w-9 place-items-center rounded-full text-xl text-slate-400 transition group-hover:bg-brand-gray-50 group-hover:text-brand-amber" aria-hidden="true">
                         <ArrowRight size={18} />
                       </span>
                     </Link>

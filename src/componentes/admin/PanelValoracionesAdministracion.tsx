@@ -100,14 +100,14 @@ export function PanelValoracionesAdministracion() {
       {error && <p className="rounded-lg border border-red-200 p-4 text-sm text-red-800" role="alert">{error}</p>}
       {mensaje && <p className="rounded-lg border border-emerald-200 p-4 text-sm text-emerald-800" role="status">{mensaje}</p>}
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8">
+      <section className="rounded-2xl bg-brand-gray-50 p-5 sm:p-8">
         <h2 className="text-xl font-semibold text-slate-950">Comentarios por revisar</h2>
         {cargando ? (
           <p className="mt-4 text-sm text-slate-600" role="status">Cargando comentarios...</p>
         ) : comentarios.length ? (
           <ul className="mt-5 grid gap-4">
             {comentarios.map((comentario) => (
-              <li className="rounded-xl border border-slate-200 p-4 sm:p-5" key={comentario.id}>
+              <li className="rounded-xl bg-brand-white p-4 sm:p-5" key={comentario.id}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h3 className="font-semibold text-slate-900">{comentario.experto}</h3>
@@ -119,7 +119,7 @@ export function PanelValoracionesAdministracion() {
                     {comentario.promedio.toFixed(1)} / 5
                   </span>
                 </div>
-                <blockquote className="mt-4 rounded-lg bg-slate-50 p-4 text-sm leading-6 text-slate-700">
+                <blockquote className="mt-4 rounded-lg bg-brand-gray-50 p-4 text-sm leading-6 text-slate-700">
                   {comentario.comentario}
                 </blockquote>
                 <p className="mt-2 text-xs text-slate-500">
@@ -160,18 +160,18 @@ export function PanelValoracionesAdministracion() {
         )}
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8">
+      <section className="rounded-2xl bg-brand-gray-50 p-5 sm:p-8">
         <h2 className="text-xl font-semibold text-slate-950">Reportes de trabajo no completado</h2>
         {cargando ? (
           <p className="mt-4 text-sm text-slate-600" role="status">Cargando reportes...</p>
         ) : disputas.length ? (
           <ul className="mt-5 grid gap-4">
             {disputas.map((disputa) => (
-              <li className="rounded-xl border border-slate-200 p-4 sm:p-5" key={disputa.coincidencia_id}>
+              <li className="rounded-xl bg-brand-white p-4 sm:p-5" key={disputa.coincidencia_id}>
                 <h3 className="font-semibold text-slate-900">{disputa.titulo_necesidad}</h3>
                 <p className="mt-1 text-sm text-slate-600">Experto: {disputa.experto} · Empresa: {disputa.empresa}</p>
                 <p className="mt-1 text-xs text-slate-500">Reportado {fechaLegible(disputa.reportado_en)}</p>
-                <blockquote className="mt-4 rounded-lg bg-slate-50 p-4 text-sm leading-6 text-slate-700">
+                <blockquote className="mt-4 rounded-lg bg-brand-gray-50 p-4 text-sm leading-6 text-slate-700">
                   {disputa.motivo}
                 </blockquote>
                 <div className="mt-4 flex flex-wrap gap-2">
