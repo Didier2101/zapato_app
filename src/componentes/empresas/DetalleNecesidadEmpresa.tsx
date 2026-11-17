@@ -106,13 +106,15 @@ function PanelCoincidencias({
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                {coincidencia.seleccionada
-                  ? "Especialista seleccionado"
-                  : `Opción ${indice + 1}`}
+                {coincidencia.solicitud_pendiente
+                  ? "Solicitud enviada"
+                  : coincidencia.seleccionada
+                    ? "Experto seleccionado"
+                    : `Opción ${indice + 1}`}
               </p>
               <h3 className="mt-1 font-semibold text-slate-950">
                 {coincidencia.titulo_profesional ??
-                  "Especialista compatible"}
+                  "Experto compatible"}
               </h3>
               {coincidencia.nivel_academico && (
                 <p className="mt-1 text-sm text-slate-600">
@@ -188,12 +190,35 @@ function PanelCoincidencias({
             ))}
           </section>
 
-          {coincidencia.seleccionada ? (
+          {coincidencia.solicitud_pendiente ? (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-sm font-semibold text-amber-900">
+                  Esperando la respuesta del experto.
+                </p>
+                {coincidencia.solicitud_vence_en && (
+                  <p className="mt-1 text-sm text-slate-600">
+                    Plazo hasta {mostrarFechaHora(coincidencia.solicitud_vence_en)}.
+                  </p>
+                )}
+              </div>
+              <button
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-red-200 bg-brand-white px-3 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-60"
+                aria-label="Cancelar solicitud al experto"
+                disabled={guardandoAccion}
+                onClick={onCancelar}
+                type="button"
+              >
+                <X aria-hidden="true" size={18} />
+                Cancelar solicitud
+              </button>
+            </div>
+          ) : coincidencia.seleccionada ? (
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm font-semibold text-emerald-800">
                 {coincidencia.servicio_completado
                   ? "Trabajo marcado como completado."
-                  : "La identidad del especialista sigue protegida."}
+                  : "El experto aceptó la solicitud."}
               </p>
               {!coincidencia.servicio_completado && (
                 <>
@@ -207,12 +232,12 @@ function PanelCoincidencias({
                   </button>
                   <button
                     className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-red-200 bg-white px-3 text-sm font-semibold text-red-700 hover:bg-red-50"
-                    aria-label="Cancelar selección"
+                    aria-label="Cancelar colaboración"
                     disabled={guardandoAccion}
                     onClick={onCancelar}
                     type="button"
                   >
-                    <X aria-hidden="true" size={18} /><span className="max-lg:sr-only">Cancelar selección</span>
+                    <X aria-hidden="true" size={18} /><span className="max-lg:sr-only">Cancelar colaboración</span>
                   </button>
                 </>
               )}
@@ -258,10 +283,10 @@ function PanelCoincidencias({
         </article>
       );})}
       <p className="text-xs leading-5 text-slate-500">
-        Las opciones son anónimas. Elegir un perfil registra tu interés, pero no
-        inicia un acuerdo ni revela identidades. Las certificaciones del perfil
-        pueden ser declaradas; los requisitos obligatorios se validan con
-        credenciales revisadas y vigentes.
+        Los perfiles son anónimos. Al elegir un experto, le envías una solicitud
+        que podrá aceptar o rechazar durante las siguientes 48 horas. Las
+        certificaciones pueden ser declaradas; los requisitos obligatorios se
+        validan con credenciales revisadas y vigentes.
       </p>
     </div>
   );
@@ -372,7 +397,7 @@ export function DetalleNecesidadEmpresa({ necesidadId }: { necesidadId: string }
     try {
       await seleccionarCoincidenciaEmpresa(necesidadId, coincidenciaId);
       setMensaje(
-        "Selección registrada. La identidad del especialista sigue protegida.",
+        "Solicitud enviada al experto. Te avisaremos en la plataforma y por correo cuando responda.",
       );
       try {
         await cargarDetalle();
@@ -563,8 +588,9 @@ export function DetalleNecesidadEmpresa({ necesidadId }: { necesidadId: string }
 
           {seleccionada && (
             <p className="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
-              Esta necesidad tiene un especialista seleccionado. Para editarla,
-              cancela primero esa selección desde la tarjeta del especialista.
+              {coincidencias.some((coincidencia) => coincidencia.solicitud_pendiente)
+                ? "Tu solicitud está pendiente de respuesta. Para editar la necesidad, cancélala desde la tarjeta del experto."
+                : "Esta necesidad tiene un experto seleccionado. Para editarla, cancela primero la colaboración desde su tarjeta."}
             </p>
           )}
 
@@ -644,11 +670,17 @@ export function DetalleNecesidadEmpresa({ necesidadId }: { necesidadId: string }
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <h2 className="text-2xl font-semibold text-slate-950">
-                  {seleccionada ? "Especialista seleccionado" : "Buscar expertos"}
+                  {seleccionada
+                    ? coincidencias.some((coincidencia) => coincidencia.solicitud_pendiente)
+                      ? "Esperando respuesta del experto"
+                      : "Experto seleccionado"
+                    : "Buscar expertos"}
                 </h2>
                 <p className="mt-1 text-sm text-slate-600">
                   {seleccionada
-                    ? "El perfil elegido y sus controles permanecen ocultos hasta que decidas verlos."
+                    ? coincidencias.some((coincidencia) => coincidencia.solicitud_pendiente)
+                      ? "El experto tiene 48 horas para responder. Te avisaremos cuando acepte o rechace."
+                      : "El experto aceptó la solicitud. Consulta su tarjeta para continuar con el trabajo."
                     : "La búsqueda no se ejecuta al publicar la necesidad. Al buscar, verás opciones anónimas y sus datos de contacto seguirán protegidos."}
                 </p>
               </div>
@@ -691,7 +723,7 @@ export function DetalleNecesidadEmpresa({ necesidadId }: { necesidadId: string }
             {!mostrarCoincidencias ? (
               <p className="mt-5 rounded-xl bg-brand-gray-50 p-4 text-sm leading-6 text-slate-600">
                 {seleccionada
-                  ? "Presiona «Ver especialista seleccionado» para mostrar el perfil y las acciones disponibles."
+                  ? "Presiona «Ver experto seleccionado» para mostrar el perfil y las acciones disponibles."
                   : necesidad.busqueda_expertos_en === null
                     ? "Presiona «Buscar expertos» cuando quieras consultar perfiles compatibles. La búsqueda está disponible cuando la necesidad está activa."
                     : "Hay una búsqueda anterior. Presiona «Buscar de nuevo» para consultar y ver los perfiles compatibles."}

@@ -2,14 +2,17 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { RefreshCw } from "lucide-react";
+import { Check, Clock3, RefreshCw, X } from "lucide-react";
 import { IndicadorCarga } from "@/componentes/navegacion/IndicadorCarga";
 import type { OportunidadExperto } from "@/funcionalidades/expertos/esquemas/oportunidades.schema";
 import { consultarSesion } from "@/servicios/autenticacion.service";
 import { ErrorApi } from "@/servicios/expertos.service";
-import { consultarOportunidadesExperto } from "@/servicios/oportunidades-experto.service";
+import {
+  consultarOportunidadesExperto,
+  responderSolicitudExperto,
+} from "@/servicios/oportunidades-experto.service";
 import { DesgloseExperto } from "@/componentes/comercial/DesgloseEstimacion";
 import { mostrarNumero } from "@/funcionalidades/comercial/formato-numero";
 
@@ -28,6 +31,13 @@ function mostrarHorario(oportunidad: OportunidadExperto): string {
   return inicio && fin ? `${inicio} a ${fin}` : "Horario por definir";
 }
 
+function mostrarFechaHora(fecha: string): string {
+  return new Intl.DateTimeFormat("es-CO", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(fecha));
+}
+
 function mensajeError(error: unknown): string {
   return error instanceof ErrorApi
     ? error.message
@@ -36,8 +46,12 @@ function mensajeError(error: unknown): string {
 
 function TarjetaOportunidad({
   oportunidad,
+  onResponder,
+  solicitudEnCurso,
 }: {
   oportunidad: OportunidadExperto;
+  onResponder: (coincidenciaId: string, respuesta: "aceptar" | "rechazar") => void;
+  solicitudEnCurso: string | null;
 }) {
   return (
     <article className="rounded-2xl bg-brand-gray-50 p-5 sm:p-7">
@@ -45,13 +59,17 @@ function TarjetaOportunidad({
         <div className="min-w-0">
           <span
             className={`rounded-full px-3 py-1 text-xs font-semibold ${
-              oportunidad.seleccionada
-                ? "bg-brand-gray-50 text-brand-navy"
+              oportunidad.solicitud_pendiente
+                ? "bg-amber-100 text-amber-900"
+                : oportunidad.seleccionada
+                  ? "bg-emerald-100 text-emerald-900"
                 : "bg-brand-gray-50 text-brand-amber"
             }`}
           >
-            {oportunidad.seleccionada
-              ? "La empresa mostró interés"
+            {oportunidad.solicitud_pendiente
+              ? "Solicitud pendiente de respuesta"
+              : oportunidad.seleccionada
+                ? "Solicitud aceptada"
               : "Oportunidad compatible"}
           </span>
           <h2 className="mt-3 break-words text-xl font-semibold text-brand-navy">
@@ -143,16 +161,61 @@ function TarjetaOportunidad({
         ))}
       </ul>
 
-      <p className="mt-4 rounded-lg bg-brand-gray-50 p-3 text-xs leading-5 text-brand-navy">
-        La empresa y sus datos de contacto permanecen reservados. Que la empresa
-        muestre interés no revela identidades ni inicia un acuerdo.
-      </p>
+      {oportunidad.solicitud_pendiente ? (
+        <div className="mt-4 rounded-lg bg-amber-50 p-4 text-sm text-amber-950">
+          <p>
+            La empresa te solicita para esta necesidad. Acepta o rechaza dentro
+            de las 48 horas indicadas.
+          </p>
+          {oportunidad.solicitud_vence_en && (
+            <p className="mt-2 inline-flex items-center gap-2 font-semibold">
+              <Clock3 aria-hidden="true" size={16} />
+              Responde antes del {mostrarFechaHora(oportunidad.solicitud_vence_en)}.
+            </p>
+          )}
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-navy px-4 font-semibold text-brand-white hover:bg-brand-gray-50 hover:text-brand-navy disabled:cursor-wait disabled:opacity-60"
+              disabled={solicitudEnCurso !== null}
+              onClick={() => onResponder(oportunidad.coincidencia_id, "aceptar")}
+              type="button"
+            >
+              <Check aria-hidden="true" size={18} />
+              {solicitudEnCurso === oportunidad.coincidencia_id
+                ? "Guardando..."
+                : "Aceptar solicitud"}
+            </button>
+            <button
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-brand-white px-4 font-semibold text-brand-navy hover:bg-brand-gray-50 disabled:cursor-wait disabled:opacity-60"
+              disabled={solicitudEnCurso !== null}
+              onClick={() => onResponder(oportunidad.coincidencia_id, "rechazar")}
+              type="button"
+            >
+              <X aria-hidden="true" size={18} />
+              Rechazar
+            </button>
+          </div>
+        </div>
+      ) : oportunidad.seleccionada ? (
+        <p className="mt-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900" role="status">
+          Aceptaste la solicitud. La empresa recibió un aviso para continuar con
+          la coordinación.
+        </p>
+      ) : (
+        <p className="mt-4 rounded-lg bg-brand-gray-50 p-3 text-xs leading-5 text-brand-navy">
+          La empresa y sus datos de contacto permanecen reservados. Una
+          oportunidad compatible no inicia un acuerdo.
+        </p>
+      )}
     </article>
   );
 }
 
 export function PanelOportunidadesExperto() {
   const router = useRouter();
+  const [solicitudEnCurso, setSolicitudEnCurso] = useState<string | null>(null);
+  const [errorSolicitud, setErrorSolicitud] = useState<string | null>(null);
+  const [mensajeSolicitud, setMensajeSolicitud] = useState<string | null>(null);
   const consulta = useQuery({
     queryKey: ["experto", "oportunidades"],
     queryFn: async () => {
@@ -177,6 +240,28 @@ export function PanelOportunidadesExperto() {
   const error = consulta.isError && !redireccion ? mensajeError(consulta.error) : null;
   const resultado = error || redireccion ? null : consulta.data?.resultado;
 
+  async function responder(
+    coincidenciaId: string,
+    decision: "aceptar" | "rechazar",
+  ) {
+    setSolicitudEnCurso(coincidenciaId);
+    setErrorSolicitud(null);
+    setMensajeSolicitud(null);
+    try {
+      await responderSolicitudExperto(coincidenciaId, decision);
+      setMensajeSolicitud(
+        decision === "aceptar"
+          ? "Aceptaste la solicitud. La empresa recibirá una notificación."
+          : "Rechazaste la solicitud. La empresa recibirá una notificación.",
+      );
+      await consulta.refetch();
+    } catch (fallo: unknown) {
+      setErrorSolicitud(mensajeError(fallo));
+    } finally {
+      setSolicitudEnCurso(null);
+    }
+  }
+
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-8 sm:py-12">
       <p className="text-center text-xs font-bold uppercase tracking-[0.14em] text-brand-amber sm:text-left">
@@ -189,6 +274,17 @@ export function PanelOportunidadesExperto() {
         Revisa necesidades compatibles con tu experiencia, disponibilidad y
         credenciales. La identidad de las empresas se mantiene protegida.
       </p>
+
+      {errorSolicitud && (
+        <p className="mt-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">
+          {errorSolicitud}
+        </p>
+      )}
+      {mensajeSolicitud && (
+        <p className="mt-5 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800" role="status">
+          {mensajeSolicitud}
+        </p>
+      )}
 
       {cargando && (
         <IndicadorCarga variante="experto" mensaje="Buscando oportunidades compatibles..." />
@@ -245,6 +341,8 @@ export function PanelOportunidadesExperto() {
                 <TarjetaOportunidad
                   key={oportunidad.necesidad_id}
                   oportunidad={oportunidad}
+                  onResponder={(id, decision) => void responder(id, decision)}
+                  solicitudEnCurso={solicitudEnCurso}
                 />
               ))}
             </div>

@@ -32,3 +32,37 @@ export async function marcarAprobacionVista(eventoId: string): Promise<void> {
     throw new ErrorApi("No se pudo marcar la notificación como leída.", respuesta.status);
   }
 }
+
+export async function marcarSolicitudExpertoVista(
+  eventoId: string,
+): Promise<void> {
+  let respuesta: Response;
+  try {
+    respuesta = await fetch(
+      `${URL_API}/notificaciones/experto/solicitudes/${encodeURIComponent(eventoId)}/lectura`,
+      { method: "POST", credentials: "include" },
+    );
+  } catch {
+    throw new ErrorApi("No se pudo conectar para marcar la solicitud como leída.");
+  }
+  if (!respuesta.ok) {
+    throw new ErrorApi("No se pudo marcar la solicitud como leída.", respuesta.status);
+  }
+}
+
+export async function marcarRespuestaEmpresaVista(
+  eventoId: string,
+): Promise<void> {
+  let respuesta: Response;
+  try {
+    respuesta = await fetch(
+      `${URL_API}/notificaciones/empresa/respuestas-solicitud/${encodeURIComponent(eventoId)}/lectura`,
+      { method: "POST", credentials: "include" },
+    );
+  } catch {
+    throw new ErrorApi("No se pudo conectar para marcar el aviso como leído.");
+  }
+  if (!respuesta.ok) {
+    throw new ErrorApi("No se pudo marcar el aviso como leído.", respuesta.status);
+  }
+}

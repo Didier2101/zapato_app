@@ -1,3 +1,4 @@
+import { z } from "zod";
 import {
   esquemaRecomendacionesExperto,
   type RecomendacionesExperto,
@@ -5,6 +6,10 @@ import {
 import { ErrorApi } from "@/servicios/expertos.service";
 
 const URL_API = process.env.NEXT_PUBLIC_API_URL ?? "/api/v1";
+const esquemaRespuestaSolicitud = z.object({
+  coincidencia_id: z.string().uuid(),
+  estado: z.string(),
+});
 
 type RespuestaError = {
   detail?: string;
@@ -36,4 +41,31 @@ export async function consultarOportunidadesExperto(): Promise<RecomendacionesEx
     throw new ErrorApi("El servidor respondió con un formato inesperado.");
   }
   return resultado.data;
+}
+
+export async function responderSolicitudExperto(
+  coincidenciaId: string,
+  respuesta: "aceptar" | "rechazar",
+): Promise<void> {
+  let resultado: Response;
+  try {
+    resultado = await fetch(
+      `${URL_API}/expertos/oportunidades/${encodeURIComponent(coincidenciaId)}/${respuesta}`,
+      { method: "POST", credentials: "include" },
+    );
+  } catch {
+    throw new ErrorApi("No fue posible conectar con el servidor.");
+  }
+  if (!resultado.ok) {
+    const error = (await resultado.json().catch(() => null)) as
+      | RespuestaError
+      | null;
+    throw new ErrorApi(
+      error?.detail ?? "No se pudo responder la solicitud.",
+      resultado.status,
+    );
+  }
+  if (!esquemaRespuestaSolicitud.safeParse(await resultado.json()).success) {
+    throw new ErrorApi("El servidor respondió con un formato inesperado.");
+  }
 }

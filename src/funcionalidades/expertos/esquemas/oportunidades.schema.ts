@@ -2,6 +2,7 @@ import { z } from "zod";
 import { esquemaEstimacionExperto } from "@/funcionalidades/comercial/esquemas";
 
 const esquemaOportunidad = z.object({
+  coincidencia_id: z.string().uuid(),
   necesidad_id: z.string().uuid(),
   titulo: z.string(),
   descripcion: z.string(),
@@ -22,6 +23,8 @@ const esquemaOportunidad = z.object({
     }),
   ),
   seleccionada: z.boolean(),
+  solicitud_pendiente: z.boolean(),
+  solicitud_vence_en: z.string().nullable(),
   estimacion: esquemaEstimacionExperto.nullable(),
 });
 

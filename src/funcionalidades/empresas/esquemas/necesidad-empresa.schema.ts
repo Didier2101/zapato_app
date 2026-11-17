@@ -102,6 +102,8 @@ export const esquemaCoincidenciaEmpresa = z.object({
   ]).nullable(),
   estimacion: esquemaEstimacionEmpresa.nullable(),
   seleccionada: z.boolean(),
+  solicitud_pendiente: z.boolean(),
+  solicitud_vence_en: z.string().nullable(),
   servicio_completado: z.boolean(),
   calificar_desde: z.string().nullable(),
   calificacion_habilitada: z.boolean(),

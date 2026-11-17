@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { AvisoSolicitudEmpresa } from "@/componentes/empresas/AvisoSolicitudEmpresa";
 import { AccionesCuenta } from "@/componentes/navegacion/AccionesCuenta";
 import { CabeceraEmpresa } from "@/componentes/navegacion/CabeceraEmpresa";
 import { ContenidoAnimado } from "@/componentes/navegacion/ContenidoAnimado";
@@ -14,6 +15,7 @@ export function MarcoEmpresa({ children }: { children: ReactNode }) {
             <AccionesCuenta tipo="empresa" />
           </div>
         </header>
+        <AvisoSolicitudEmpresa />
         <ContenidoAnimado>{children}</ContenidoAnimado>
         <footer className="mt-12 border-t border-slate-200 bg-white">
           <div className="mx-auto w-full max-w-7xl px-5 py-6 text-sm text-slate-500 sm:px-8">
