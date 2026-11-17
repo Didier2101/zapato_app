@@ -3,6 +3,7 @@ import { DM_Sans, Quicksand, Space_Grotesk } from "next/font/google";
 import "./global.css";
 import { ProveedorCriterioActivoSwal } from "@/componentes/notificaciones/CriterioActivoSwal";
 import { CriterioActivoToast } from "@/componentes/notificaciones/CriterioActivoToast";
+import { PwaFeatures } from "@/componentes/navegacion/PwaFeatures";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -28,9 +29,18 @@ export const metadata: Metadata = {
   description:
     "Conecta tu empresa con profesionales sénior de trayectoria comprobada. Consultoría especializada, auditorías, capacitaciones y mentoría empresarial.",
   icons: {
-    icon: "/favicon.jpeg",
-    apple: "/logo.jpeg",
+    icon: [
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: "/apple-touch-icon.png",
   },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Criterio Activo",
+  },
+  applicationName: "Criterio Activo",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -39,6 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-screen bg-brand-white font-sans text-brand-navy antialiased">
         <ProveedorCriterioActivoSwal>{children}</ProveedorCriterioActivoSwal>
         <CriterioActivoToast />
+        <PwaFeatures />
       </body>
     </html>
   );
